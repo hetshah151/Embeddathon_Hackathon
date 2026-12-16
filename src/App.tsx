@@ -1,0 +1,427 @@
+import { useState, useEffect } from 'react';
+import { WelcomeScreen } from './components/WelcomeScreen.tsx';
+import { Header } from './components/Header.tsx';
+import { SearchHero } from './components/SearchHero.tsx';
+import { SchemeCard } from './components/SchemeCard.tsx';
+import { BrowseAllSchemes } from './components/BrowseAllSchemes.tsx';
+import { ModelAuditTab } from './components/ModelAuditTab.tsx';
+import { Footer } from './components/Footer.tsx';
+import { BenefitPacketDrawer } from './components/BenefitPacketDrawer.tsx';
+import type { Scheme, SearchResultItem, SearchResponse, ExecutionMode } from './types/scheme.ts';
+import { Sparkles, Clock, Globe2, ShieldCheck, ArrowRight, HelpCircle, Database } from 'lucide-react';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<'welcome' | 'search' | 'browse' | 'audit'>('welcome');
+  const [query, setQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [isLoading, setIsLoading] = useState(false);
+  const [searchResponse, setSearchResponse] = useState<SearchResponse | null>(null);
+  const [allSchemes, setAllSchemes] = useState<Scheme[]>([]);
+  const [executionMode, setExecutionMode] = useState<ExecutionMode>('fallback_mode');
+  const [dimensions, setDimensions] = useState(2048);
+  const [liveIndexedCount, setLiveIndexedCount] = useState(0);
+  const [isReindexing, setIsReindexing] = useState(false);
+  const [packetSchemes, setPacketSchemes] = useState<Scheme[]>([]);
+
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('yojanasetu_theme');
+      if (saved) return saved === 'dark';
+      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+    return false;
+  });
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('yojanasetu_theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('yojanasetu_theme', 'light');
+    }
+  }, [isDarkMode]);
+
+  const handleToggleTheme = () => {
+    setIsDarkMode((prev) => !prev);
+  };
+
+  const handleQuickStarter = (starterQuery: string, starterCategory: string) => {
+    setQuery(starterQuery);
+    setSelectedCategory(starterCategory);
+    setActiveTab('search');
+    executeSearch(starterQuery, starterCategory);
+  };
+
+  const fetchModelStatus = () => {
+    fetch('/api/model-status')
+      .then(res => res.json())
+      .then(data => {
+        if (data.embeddingsSource === 'live_param2') {
+          setExecutionMode('live_param2');
+        } else if (data.hasApiKey) {
+          setExecutionMode('live_param2');
+        } else if (data.queryCache?.count > 0 && data.persistentCache?.source === 'live_param2') {
+          setExecutionMode('cached_live_param2');
+        } else {
+          setExecutionMode('fallback_mode');
+        }
+        if (data.dimensions) setDimensions(data.dimensions);
+        if (data.liveIndexedCount !== undefined) setLiveIndexedCount(data.liveIndexedCount);
+      })
+      .catch(err => console.error('Error fetching model status:', err));
+  };
+
+  // Fetch initial schemes and model status
+  useEffect(() => {
+    // 1. Fetch all schemes
+    fetch('/api/schemes')
+      .then(res => res.json())
+      .then(data => {
+        if (data.schemes) {
+          setAllSchemes(data.schemes);
+        }
+      })
+      .catch(err => console.error('Error fetching schemes:', err));
+
+    // 2. Fetch model status
+    fetchModelStatus();
+
+    // Perform an initial default search so the page looks rich immediately
+    executeSearch('मुझे खेती के लिए सस्ता लोन और खाद की मदद चाहिए', 'All');
+  }, []);
+
+  const handleTriggerReindex = async () => {
+    setIsReindexing(true);
+    try {
+      const res = await fetch('/api/reindex', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ forceLive: true })
+      });
+      const data = await res.json();
+      fetchModelStatus();
+      if (query.trim()) {
+        executeSearch(query.trim(), selectedCategory);
+      }
+    } catch (e) {
+      console.error('Re-index error:', e);
+    } finally {
+      setIsReindexing(false);
+    }
+  };
+
+  const executeSearch = async (searchQuery: string, category = selectedCategory) => {
+    if (!searchQuery.trim()) return;
+    setIsLoading(true);
+
+    try {
+      const res = await fetch('/api/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: searchQuery.trim(),
+          category: category !== 'All' ? category : undefined
+        })
+      });
+
+      if (res.ok) {
+        const data: SearchResponse = await res.json();
+        setSearchResponse(data);
+        setExecutionMode(data.executionMode);
+        if (data.modelInfo?.embeddingDimensions) {
+          setDimensions(data.modelInfo.embeddingDimensions);
+        }
+      } else {
+        console.error('Search request failed with status:', res.status);
+      }
+    } catch (err) {
+      console.error('Search network error:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSearchSubmit = (newQuery?: string) => {
+    const q = newQuery || query;
+    executeSearch(q, selectedCategory);
+  };
+
+  const handleCategoryChange = (cat: string) => {
+    setSelectedCategory(cat);
+    if (query.trim()) {
+      executeSearch(query, cat);
+    }
+  };
+
+  const handleBrowseSelectQuery = (schemeTitle: string) => {
+    setQuery(schemeTitle);
+    setActiveTab('search');
+    executeSearch(schemeTitle, 'All');
+  };
+
+  const handleTogglePacket = (scheme: Scheme) => {
+    setPacketSchemes((prev) => {
+      const exists = prev.some((s) => s.id === scheme.id);
+      if (exists) {
+        return prev.filter((s) => s.id !== scheme.id);
+      }
+      if (prev.length >= 3) {
+        return prev;
+      }
+      return [...prev, scheme];
+    });
+  };
+
+  const handleRemoveFromPacket = (schemeId: string) => {
+    setPacketSchemes((prev) => prev.filter((s) => s.id !== schemeId));
+  };
+
+  const handleClearPacket = () => {
+    setPacketSchemes([]);
+  };
+
+  return (
+    <div className={`min-h-screen bg-[#F8F7F4] dark:bg-[#111215] text-[#18181B] dark:text-[#F4F4F5] flex flex-col justify-between selection:bg-[#D95D24]/20 selection:text-[#18181B] dark:selection:text-[#F4F4F5] transition-colors duration-200 ${packetSchemes.length > 0 ? 'pb-40 sm:pb-48' : ''}`}>
+      <div>
+        {/* Top Sticky Header */}
+        <Header
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          executionMode={executionMode}
+          dimensions={dimensions}
+          totalSchemes={allSchemes.length || 35}
+          liveIndexedCount={liveIndexedCount}
+          isDarkMode={isDarkMode}
+          onToggleTheme={handleToggleTheme}
+        />
+
+        {/* Main Content Area */}
+        <main className="max-w-5xl mx-auto px-4 sm:px-6">
+          {activeTab === 'welcome' && (
+            <WelcomeScreen
+              onLaunchFinder={() => setActiveTab('search')}
+              onOpenAudit={() => setActiveTab('audit')}
+              onOpenDirectory={() => setActiveTab('browse')}
+              onQuickStarter={handleQuickStarter}
+              executionMode={executionMode}
+              totalSchemes={allSchemes.length || 35}
+            />
+          )}
+
+          {activeTab === 'search' && (
+            <div className="space-y-6">
+              {/* Search Hero & Controls */}
+              <SearchHero
+                query={query}
+                setQuery={setQuery}
+                onSearch={handleSearchSubmit}
+                selectedCategory={selectedCategory}
+                setSelectedCategory={handleCategoryChange}
+                isLoading={isLoading}
+              />
+
+              {/* Search Results Section */}
+              <div className="py-4">
+                {isLoading ? (
+                  <div className="py-16 text-center space-y-3">
+                    <div className="w-8 h-8 border-3 border-[#D95D24]/30 border-t-[#D95D24] rounded-full animate-spin mx-auto" />
+                    <p className="text-sm font-semibold text-[#18181B]">
+                      Vectorizing query via BharatGen Param 2...
+                    </p>
+                    <p className="text-xs text-[#71717A]">
+                      Evaluating 2048-dimensional cosine similarity across 35 official schemes
+                    </p>
+                  </div>
+                ) : searchResponse ? (
+                  <div className="space-y-4">
+                    {/* Results Meta Banner */}
+                    <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-xl p-3.5 px-4 flex flex-wrap items-center justify-between gap-3 text-xs transition-colors">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <span className="font-bold text-[#18181B] dark:text-[#F4F4F5]">
+                          {(searchResponse.lowConfidence || (searchResponse.results[0]?.similarity ?? 0) < 0.42)
+                            ? 'Confidence Guardrail Triggered'
+                            : `Top ${searchResponse.results.length} Ranked Schemes`}
+                        </span>
+                        <span className="text-[#A1A1AA]">•</span>
+                        <div className="inline-flex items-center space-x-1 text-[#52525B] dark:text-[#A1A1AA]">
+                          <Globe2 className="w-3.5 h-3.5 text-[#D95D24] dark:text-[#E86A33]" />
+                          <span>Detected Language:</span>
+                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5] bg-[#F8F7F4] dark:bg-[#111215] px-1.5 py-0.5 rounded border border-[#E5E2DC] dark:border-[#2A2D34]">
+                            {searchResponse.detectedLanguage}
+                          </span>
+                        </div>
+                        <span className="text-[#A1A1AA]">•</span>
+                        <div className="inline-flex items-center space-x-1 text-[#52525B] dark:text-[#A1A1AA]">
+                          <Clock className="w-3.5 h-3.5 text-[#71717A] dark:text-[#A1A1AA]" />
+                          <span>Latency:</span>
+                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">{searchResponse.latencyMs} ms</span>
+                        </div>
+                        {searchResponse.vectorSourceLabel && (
+                          <>
+                            <span className="text-[#A1A1AA]">•</span>
+                            <span
+                              className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full font-semibold border ${
+                                searchResponse.executionMode === 'live_param2'
+                                  ? 'bg-[#F0FDF4] dark:bg-[#142A1E] text-[#15803D] dark:text-[#4ADE80] border-[#BBF7D0] dark:border-[#1E4D30]'
+                                  : searchResponse.executionMode === 'cached_live_param2'
+                                  ? 'bg-[#FFF7ED] dark:bg-[#2A1D15] text-[#C24E19] dark:text-[#FB923C] border-[#FED7AA] dark:border-[#4D2D1B]'
+                                  : 'bg-[#FFFBEB] dark:bg-[#2A2315] text-[#B45309] dark:text-[#FBBF24] border-[#FDE68A] dark:border-[#4D3F1B]'
+                              }`}
+                            >
+                              <Database className="w-3 h-3" />
+                              <span>{searchResponse.vectorSourceLabel}</span>
+                            </span>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <button
+                          onClick={() => setActiveTab('audit')}
+                          className="inline-flex items-center space-x-1 text-[#D95D24] dark:text-[#E86A33] hover:underline font-semibold cursor-pointer"
+                        >
+                          <ShieldCheck className="w-3.5 h-3.5" />
+                          <span>Inspect Cosine Vector Math</span>
+                          <ArrowRight className="w-3 h-3" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Confidence Guardrail (< 0.42 / 42% Top Similarity) */}
+                    {(searchResponse.lowConfidence || (searchResponse.results[0]?.similarity ?? 0) < 0.42) ? (
+                      <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#F59E0B]/40 dark:border-[#F59E0B]/30 rounded-2xl p-6 sm:p-8 text-center shadow-[0_2px_12px_rgba(217,93,36,0.05)] transition-colors">
+                        <div className="w-12 h-12 rounded-2xl bg-[#FFFBEB] dark:bg-[#2C2114] border border-[#FDE68A] dark:border-[#523B19] flex items-center justify-center mx-auto mb-3">
+                          <HelpCircle className="w-6 h-6 text-[#B45309] dark:text-[#FBBF24]" />
+                        </div>
+                        <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FFFBEB] dark:bg-[#2C2114] text-[#B45309] dark:text-[#FBBF24] border border-[#FDE68A] dark:border-[#523B19] mb-3">
+                          Top Cosine Score: {searchResponse.results[0]?.similarityPercent ?? 0}% (Below 42% Threshold)
+                        </span>
+                        <h3 className="text-base sm:text-lg font-bold text-[#18181B] dark:text-[#F4F4F5] max-w-xl mx-auto mb-2">
+                          No exact government scheme matched your query.
+                        </h3>
+                        <p className="text-xs sm:text-sm text-[#52525B] dark:text-[#A1A1AA] max-w-xl mx-auto leading-relaxed mb-5">
+                          The highest semantic match score for this query fell below the 42% confidence threshold. Official welfare policies require high semantic alignment to ensure citizens receive accurate entitlement details. Try describing your occupation, family need, or specific assistance required:
+                        </p>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto">
+                          {[
+                            {
+                              lang: 'Hindi',
+                              label: 'Farming & Inputs',
+                              q: 'किसान खेती खाद और बीज के लिए सरकारी आर्थिक सहायता',
+                              desc: 'PM-KISAN ₹6,000 & Seed Subsidy'
+                            },
+                            {
+                              lang: 'Gujarati',
+                              label: 'Small Business Loan',
+                              q: 'મારે નાની દુકાન કે ધંધો શરૂ કરવા વગર ગેરંટી લોન જોઈએ છે',
+                              desc: 'Mudra Collateral-Free Loans'
+                            },
+                            {
+                              lang: 'Tamil',
+                              label: 'Cashless Healthcare',
+                              q: 'ஏழை குடும்பத்திற்கு அரசு மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை',
+                              desc: 'Ayushman Bharat ₹5L Cover'
+                            }
+                          ].map((ex) => (
+                            <button
+                              key={ex.label}
+                              type="button"
+                              onClick={() => {
+                                setQuery(ex.q);
+                                setSelectedCategory('All');
+                                executeSearch(ex.q, 'All');
+                              }}
+                              className="p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#16181B] hover:bg-[#FFF7ED] dark:hover:bg-[#202228] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D95D24]/40 dark:hover:border-[#E86A33]/50 text-left transition-all cursor-pointer group"
+                            >
+                              <div className="flex items-center justify-between gap-1 mb-1">
+                                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] text-[#D95D24] dark:text-[#E86A33] group-hover:bg-[#D95D24] group-hover:text-white transition-colors">
+                                  {ex.lang}
+                                </span>
+                                <span className="text-[11px] font-bold text-[#18181B] dark:text-[#F4F4F5] group-hover:text-[#D95D24] dark:group-hover:text-[#E86A33] transition-colors">
+                                  {ex.label}
+                                </span>
+                              </div>
+                              <p className="text-xs text-[#3F3F46] dark:text-[#D4D4D8] font-medium line-clamp-1 mb-1">
+                                "{ex.q}"
+                              </p>
+                              <span className="text-[10px] text-[#71717A] dark:text-[#A1A1AA] block">
+                                → {ex.desc}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      /* Result Cards List */
+                      <div className="space-y-4">
+                        {searchResponse.results.map((result: SearchResultItem, idx: number) => (
+                          <SchemeCard
+                            key={result.id}
+                            item={result}
+                            isTopResult={idx === 0}
+                            isInPacket={packetSchemes.some((s) => s.id === result.id)}
+                            isPacketFull={packetSchemes.length >= 3}
+                            onTogglePacket={handleTogglePacket}
+                            onSelectSimilarScheme={(schemeTitle) => {
+                              setQuery(schemeTitle);
+                              setSelectedCategory('All');
+                              executeSearch(schemeTitle, 'All');
+                            }}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="py-12 text-center bg-[#FFFFFF] dark:bg-[#1A1C20] rounded-xl border border-[#E5E2DC] dark:border-[#2A2D34] p-8 transition-colors">
+                    <Sparkles className="w-8 h-8 text-[#D95D24] dark:text-[#E86A33] mx-auto mb-2" />
+                    <h3 className="text-base font-bold text-[#18181B] dark:text-[#F4F4F5] mb-1">
+                      Ready to Search Schemes
+                    </h3>
+                    <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] max-w-md mx-auto mb-4">
+                      Select one of the sample pills above or type what you need in Hindi, Gujarati, Tamil, Marathi, Bengali, Telugu, Kannada, Malayalam, Punjabi, Odia, Urdu, Hinglish, or English.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'browse' && (
+            <BrowseAllSchemes
+              schemes={allSchemes}
+              onSelectQuery={handleBrowseSelectQuery}
+            />
+          )}
+
+          {activeTab === 'audit' && (
+            <ModelAuditTab
+              onRefreshSearch={() => {
+                if (query.trim()) {
+                  executeSearch(query.trim());
+                }
+              }}
+              onTriggerReindex={handleTriggerReindex}
+              isReindexing={isReindexing}
+            />
+          )}
+        </main>
+      </div>
+
+      {/* Structured Editorial Footer */}
+      <Footer 
+        onNavigateTab={setActiveTab}
+        onTriggerReindex={handleTriggerReindex}
+        isReindexing={isReindexing}
+      />
+
+      {/* Citizen Benefit Packet Bottom Drawer */}
+      <BenefitPacketDrawer
+        schemes={packetSchemes}
+        onRemoveScheme={handleRemoveFromPacket}
+        onClearPacket={handleClearPacket}
+      />
+    </div>
+  );
+}
