@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 import type {
   Scheme,
   SearchResultItem,
@@ -13,9 +12,6 @@ import type {
   ExecutionMode,
   AuditApiCallLog
 } from '../src/types/scheme.ts';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // In-memory rolling audit buffer
 const auditLogs: AuditApiCallLog[] = [];
@@ -304,12 +300,14 @@ export class Param2EmbeddingService {
   private endpointUrl: string;
   private modelName: string;
   private isInitialized = false;
+  private initPromise: Promise<void> | null = null;
   private isIndexingInProgress = false;
 
   constructor() {
-    this.cacheFilePath = path.join(__dirname, '..', 'data', 'embeddings_cache.json');
-    this.queryCacheFilePath = path.join(__dirname, '..', 'data', 'query_cache.json');
-    this.fallbackCacheFilePath = path.join(__dirname, '..', 'data', 'fallback_embeddings_cache.json');
+    const dataDir = path.join(process.cwd(), 'data');
+    this.cacheFilePath = path.join(dataDir, 'embeddings_cache.json');
+    this.queryCacheFilePath = path.join(dataDir, 'query_cache.json');
+    this.fallbackCacheFilePath = path.join(dataDir, 'fallback_embeddings_cache.json');
     this.apiKey = process.env.PARAM2_API_KEY || '';
     // User requested live endpoint & model
     this.endpointUrl = process.env.PARAM2_ENDPOINT_URL || 'https://api-3cf4b59f.bharatgen.com/v1/embeddings';
@@ -439,9 +437,20 @@ export class Param2EmbeddingService {
 
   public async initialize(): Promise<void> {
     if (this.isInitialized) return;
+    if (this.initPromise) return this.initPromise;
+
+    this.initPromise = this.runInitialize().catch((err) => {
+      this.initPromise = null;
+      throw err;
+    });
+    return this.initPromise;
+  }
+
+  private async runInitialize(): Promise<void> {
+    if (this.isInitialized) return;
 
     // Load schemes
-    const schemesPath = path.join(__dirname, '..', 'data', 'schemes.json');
+    const schemesPath = path.join(process.cwd(), 'data', 'schemes.json');
     if (!fs.existsSync(schemesPath)) {
       throw new Error(`Schemes file not found at ${schemesPath}`);
     }
@@ -658,7 +667,11 @@ export class Param2EmbeddingService {
             _meta: metaObj,
             embeddings: Object.fromEntries(newEmbeddings)
           };
-          fs.writeFileSync(this.cacheFilePath, JSON.stringify(cacheData, null, 2), 'utf-8');
+          try {
+            fs.writeFileSync(this.cacheFilePath, JSON.stringify(cacheData, null, 2), 'utf-8');
+          } catch (writeErr) {
+            console.warn('Could not persist data/embeddings_cache.json to disk (read-only filesystem?):', writeErr);
+          }
 
           const duration = Date.now() - startTime;
           addAuditLog({

@@ -1,4 +1,4 @@
-import express, { Request, Response } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -15,11 +15,23 @@ const PORT = 3000;
 
 app.use(express.json());
 
-// Initialize embedding engine on server startup
-param2Service.initialize().then(() => {
-  console.log('Param 2 Embedding Service initialized successfully.');
-}).catch(err => {
-  console.error('Error initializing Param 2 Embedding Service:', err);
+// Warm up embedding engine when running as a long-lived server
+if (!process.env.VERCEL) {
+  param2Service.initialize().then(() => {
+    console.log('Param 2 Embedding Service initialized successfully.');
+  }).catch(err => {
+    console.error('Error initializing Param 2 Embedding Service:', err);
+  });
+}
+
+// Guarantee Param 2 service is initialized before handling any API request (essential for Vercel serverless cold starts)
+app.use('/api', async (_req: Request, _res: Response, next: NextFunction) => {
+  try {
+    await param2Service.initialize();
+    next();
+  } catch (err) {
+    next(err);
+  }
 });
 
 // API Routes
@@ -165,6 +177,10 @@ async function startServer() {
   });
 }
 
-startServer().catch(err => {
-  console.error('Failed to start server:', err);
-});
+if (!process.env.VERCEL) {
+  startServer().catch(err => {
+    console.error('Failed to start server:', err);
+  });
+}
+
+export default app;
