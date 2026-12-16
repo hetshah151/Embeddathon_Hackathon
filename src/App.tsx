@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
+import { Header, type AppTab } from './components/Header.tsx';
 import { WelcomeScreen } from './components/WelcomeScreen.tsx';
-import { Header } from './components/Header.tsx';
+import { SahayakChat } from './components/SahayakChat.tsx';
 import { SearchHero } from './components/SearchHero.tsx';
 import { SchemeCard } from './components/SchemeCard.tsx';
 import { BrowseAllSchemes } from './components/BrowseAllSchemes.tsx';
@@ -11,7 +12,8 @@ import type { Scheme, SearchResultItem, SearchResponse, ExecutionMode } from './
 import { Sparkles, Clock, Globe2, ShieldCheck, ArrowRight, HelpCircle, Database } from 'lucide-react';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'welcome' | 'search' | 'browse' | 'audit'>('welcome');
+  const [activeTab, setActiveTab] = useState<AppTab>('welcome');
+  const [isChatOpen, setIsChatOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [isLoading, setIsLoading] = useState(false);
@@ -46,13 +48,6 @@ export default function App() {
     setIsDarkMode((prev) => !prev);
   };
 
-  const handleQuickStarter = (starterQuery: string, starterCategory: string) => {
-    setQuery(starterQuery);
-    setSelectedCategory(starterCategory);
-    setActiveTab('search');
-    executeSearch(starterQuery, starterCategory);
-  };
-
   const fetchModelStatus = () => {
     fetch('/api/model-status')
       .then(res => res.json())
@@ -72,9 +67,7 @@ export default function App() {
       .catch(err => console.error('Error fetching model status:', err));
   };
 
-  // Fetch initial schemes and model status
   useEffect(() => {
-    // 1. Fetch all schemes
     fetch('/api/schemes')
       .then(res => res.json())
       .then(data => {
@@ -84,22 +77,21 @@ export default function App() {
       })
       .catch(err => console.error('Error fetching schemes:', err));
 
-    // 2. Fetch model status
     fetchModelStatus();
 
-    // Perform an initial default search so the page looks rich immediately
-    executeSearch('मुझे खेती के लिए सस्ता लोन और खाद की मदद चाहिए', 'All');
+    const defaultQuery = 'मुझे खेती के लिए सस्ता लोन और खाद की मदद चाहिए';
+    setQuery(defaultQuery);
+    executeSearch(defaultQuery, 'All');
   }, []);
 
   const handleTriggerReindex = async () => {
     setIsReindexing(true);
     try {
-      const res = await fetch('/api/reindex', {
+      await fetch('/api/reindex', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ forceLive: true })
       });
-      const data = await res.json();
       fetchModelStatus();
       if (query.trim()) {
         executeSearch(query.trim(), selectedCategory);
@@ -158,6 +150,18 @@ export default function App() {
     setQuery(schemeTitle);
     setActiveTab('search');
     executeSearch(schemeTitle, 'All');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenFinderFromChat = (chatQuery?: string) => {
+    if (chatQuery && chatQuery.trim()) {
+      setQuery(chatQuery.trim());
+      setSelectedCategory('All');
+      executeSearch(chatQuery.trim(), 'All');
+    }
+    setActiveTab('search');
+    setIsChatOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleTogglePacket = (scheme: Scheme) => {
@@ -182,9 +186,13 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen bg-[#F8F7F4] dark:bg-[#111215] text-[#18181B] dark:text-[#F4F4F5] flex flex-col justify-between selection:bg-[#D95D24]/20 selection:text-[#18181B] dark:selection:text-[#F4F4F5] transition-colors duration-200 ${packetSchemes.length > 0 ? 'pb-40 sm:pb-48' : ''}`}>
+    <div
+      className={`min-h-screen overflow-x-hidden bg-[#F8F7F4] dark:bg-[#111215] text-[#18181B] dark:text-[#F4F4F5] flex flex-col justify-between selection:bg-[#D95D24]/20 selection:text-[#18181B] dark:selection:text-[#F4F4F5] transition-colors duration-200 ${
+        packetSchemes.length > 0 ? 'pb-40 sm:pb-48' : ''
+      }`}
+    >
       <div>
-        {/* Top Sticky Header */}
+        {/* Clean 4-Tab Top Header Navigation */}
         <Header
           activeTab={activeTab}
           setActiveTab={setActiveTab}
@@ -197,13 +205,28 @@ export default function App() {
         />
 
         {/* Main Content Area */}
-        <main className="max-w-5xl mx-auto px-4 sm:px-6">
+        <main className="max-w-5xl mx-auto px-4 sm:px-6 w-full">
           {activeTab === 'welcome' && (
             <WelcomeScreen
-              onLaunchFinder={() => setActiveTab('search')}
-              onOpenAudit={() => setActiveTab('audit')}
-              onOpenDirectory={() => setActiveTab('browse')}
-              onQuickStarter={handleQuickStarter}
+              onLaunchFinder={() => {
+                setActiveTab('search');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenAudit={() => {
+                setActiveTab('audit');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onOpenDirectory={() => {
+                setActiveTab('browse');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onQuickStarter={(starterQuery, starterCat) => {
+                setQuery(starterQuery);
+                setSelectedCategory(starterCat);
+                setActiveTab('search');
+                executeSearch(starterQuery, starterCat);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
               executionMode={executionMode}
               totalSchemes={allSchemes.length || 35}
             />
@@ -211,7 +234,6 @@ export default function App() {
 
           {activeTab === 'search' && (
             <div className="space-y-6">
-              {/* Search Hero & Controls */}
               <SearchHero
                 query={query}
                 setQuery={setQuery}
@@ -221,21 +243,19 @@ export default function App() {
                 isLoading={isLoading}
               />
 
-              {/* Search Results Section */}
               <div className="py-4">
                 {isLoading ? (
                   <div className="py-16 text-center space-y-3">
                     <div className="w-8 h-8 border-3 border-[#D95D24]/30 border-t-[#D95D24] rounded-full animate-spin mx-auto" />
-                    <p className="text-sm font-semibold text-[#18181B]">
+                    <p className="text-sm font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                       Vectorizing query via BharatGen Param 2...
                     </p>
-                    <p className="text-xs text-[#71717A]">
+                    <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                       Evaluating 2048-dimensional cosine similarity across 35 official schemes
                     </p>
                   </div>
                 ) : searchResponse ? (
                   <div className="space-y-4">
-                    {/* Results Meta Banner */}
                     <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-xl p-3.5 px-4 flex flex-wrap items-center justify-between gap-3 text-xs transition-colors">
                       <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                         <span className="font-bold text-[#18181B] dark:text-[#F4F4F5]">
@@ -243,32 +263,23 @@ export default function App() {
                             ? 'Confidence Guardrail Triggered'
                             : `Top ${searchResponse.results.length} Ranked Schemes`}
                         </span>
-                        <span className="text-[#A1A1AA]">•</span>
+                        <span className="text-[#A1A1AA]">·</span>
                         <div className="inline-flex items-center space-x-1 text-[#52525B] dark:text-[#A1A1AA]">
                           <Globe2 className="w-3.5 h-3.5 text-[#D95D24] dark:text-[#E86A33]" />
-                          <span>Detected Language:</span>
-                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5] bg-[#F8F7F4] dark:bg-[#111215] px-1.5 py-0.5 rounded border border-[#E5E2DC] dark:border-[#2A2D34]">
+                          <span>Detected:</span>
+                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">
                             {searchResponse.detectedLanguage}
                           </span>
                         </div>
-                        <span className="text-[#A1A1AA]">•</span>
-                        <div className="inline-flex items-center space-x-1 text-[#52525B] dark:text-[#A1A1AA]">
+                        <span className="text-[#A1A1AA]">·</span>
+                        <div className="inline-flex items-center space-x-1 text-[#52525B] dark:text-[#A1A1AA] tabular-nums">
                           <Clock className="w-3.5 h-3.5 text-[#71717A] dark:text-[#A1A1AA]" />
-                          <span>Latency:</span>
-                          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">{searchResponse.latencyMs} ms</span>
+                          <span>{searchResponse.latencyMs} ms</span>
                         </div>
                         {searchResponse.vectorSourceLabel && (
                           <>
-                            <span className="text-[#A1A1AA]">•</span>
-                            <span
-                              className={`inline-flex items-center space-x-1 px-2 py-0.5 rounded-full font-semibold border ${
-                                searchResponse.executionMode === 'live_param2'
-                                  ? 'bg-[#F0FDF4] dark:bg-[#142A1E] text-[#15803D] dark:text-[#4ADE80] border-[#BBF7D0] dark:border-[#1E4D30]'
-                                  : searchResponse.executionMode === 'cached_live_param2'
-                                  ? 'bg-[#FFF7ED] dark:bg-[#2A1D15] text-[#C24E19] dark:text-[#FB923C] border-[#FED7AA] dark:border-[#4D2D1B]'
-                                  : 'bg-[#FFFBEB] dark:bg-[#2A2315] text-[#B45309] dark:text-[#FBBF24] border-[#FDE68A] dark:border-[#4D3F1B]'
-                              }`}
-                            >
+                            <span className="text-[#A1A1AA]">·</span>
+                            <span className="inline-flex items-center space-x-1 font-semibold text-[#15803D] dark:text-[#4ADE80]">
                               <Database className="w-3 h-3" />
                               <span>{searchResponse.vectorSourceLabel}</span>
                             </span>
@@ -282,26 +293,25 @@ export default function App() {
                           className="inline-flex items-center space-x-1 text-[#D95D24] dark:text-[#E86A33] hover:underline font-semibold cursor-pointer"
                         >
                           <ShieldCheck className="w-3.5 h-3.5" />
-                          <span>Inspect Cosine Vector Math</span>
+                          <span>Inspect Vector Math</span>
                           <ArrowRight className="w-3 h-3" />
                         </button>
                       </div>
                     </div>
 
-                    {/* Confidence Guardrail (< 0.42 / 42% Top Similarity) */}
                     {(searchResponse.lowConfidence || (searchResponse.results[0]?.similarity ?? 0) < 0.42) ? (
-                      <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#F59E0B]/40 dark:border-[#F59E0B]/30 rounded-2xl p-6 sm:p-8 text-center shadow-[0_2px_12px_rgba(217,93,36,0.05)] transition-colors">
+                      <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#F59E0B]/40 dark:border-[#F59E0B]/30 rounded-2xl p-6 sm:p-8 text-center shadow-xs transition-colors">
                         <div className="w-12 h-12 rounded-2xl bg-[#FFFBEB] dark:bg-[#2C2114] border border-[#FDE68A] dark:border-[#523B19] flex items-center justify-center mx-auto mb-3">
                           <HelpCircle className="w-6 h-6 text-[#B45309] dark:text-[#FBBF24]" />
                         </div>
-                        <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#FFFBEB] dark:bg-[#2C2114] text-[#B45309] dark:text-[#FBBF24] border border-[#FDE68A] dark:border-[#523B19] mb-3">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#B45309] dark:text-[#FBBF24] mb-2 tabular-nums">
                           Top Cosine Score: {searchResponse.results[0]?.similarityPercent ?? 0}% (Below 42% Threshold)
-                        </span>
+                        </p>
                         <h3 className="text-base sm:text-lg font-bold text-[#18181B] dark:text-[#F4F4F5] max-w-xl mx-auto mb-2">
                           No exact government scheme matched your query.
                         </h3>
                         <p className="text-xs sm:text-sm text-[#52525B] dark:text-[#A1A1AA] max-w-xl mx-auto leading-relaxed mb-5">
-                          The highest semantic match score for this query fell below the 42% confidence threshold. Official welfare policies require high semantic alignment to ensure citizens receive accurate entitlement details. Try describing your occupation, family need, or specific assistance required:
+                          The highest semantic match score fell below the 42% confidence threshold. Try describing your occupation, family need, or assistance required:
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto">
                           {[
@@ -335,7 +345,7 @@ export default function App() {
                               className="p-3 rounded-xl bg-[#FAF9F6] dark:bg-[#16181B] hover:bg-[#FFF7ED] dark:hover:bg-[#202228] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D95D24]/40 dark:hover:border-[#E86A33]/50 text-left transition-all cursor-pointer group"
                             >
                               <div className="flex items-center justify-between gap-1 mb-1">
-                                <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] text-[#D95D24] dark:text-[#E86A33] group-hover:bg-[#D95D24] group-hover:text-white transition-colors">
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-[#D95D24] dark:text-[#E86A33]">
                                   {ex.lang}
                                 </span>
                                 <span className="text-[11px] font-bold text-[#18181B] dark:text-[#F4F4F5] group-hover:text-[#D95D24] dark:group-hover:text-[#E86A33] transition-colors">
@@ -343,7 +353,7 @@ export default function App() {
                                 </span>
                               </div>
                               <p className="text-xs text-[#3F3F46] dark:text-[#D4D4D8] font-medium line-clamp-1 mb-1">
-                                "{ex.q}"
+                                &ldquo;{ex.q}&rdquo;
                               </p>
                               <span className="text-[10px] text-[#71717A] dark:text-[#A1A1AA] block">
                                 → {ex.desc}
@@ -353,7 +363,6 @@ export default function App() {
                         </div>
                       </div>
                     ) : (
-                      /* Result Cards List */
                       <div className="space-y-4">
                         {searchResponse.results.map((result: SearchResultItem, idx: number) => (
                           <SchemeCard
@@ -380,7 +389,7 @@ export default function App() {
                       Ready to Search Schemes
                     </h3>
                     <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] max-w-md mx-auto mb-4">
-                      Select one of the sample pills above or type what you need in Hindi, Gujarati, Tamil, Marathi, Bengali, Telugu, Kannada, Malayalam, Punjabi, Odia, Urdu, Hinglish, or English.
+                      Select one of the sample queries above or type what you need in Hindi, Gujarati, Tamil, Marathi, Bengali, Telugu, Kannada, Malayalam, Punjabi, Odia, Urdu, Hinglish, or English.
                     </p>
                   </div>
                 )}
@@ -409,9 +418,12 @@ export default function App() {
         </main>
       </div>
 
-      {/* Structured Editorial Footer */}
-      <Footer 
-        onNavigateTab={setActiveTab}
+      {/* Editorial Footer */}
+      <Footer
+        onNavigateTab={(tab) => {
+          setActiveTab(tab);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         onTriggerReindex={handleTriggerReindex}
         isReindexing={isReindexing}
       />
@@ -422,6 +434,59 @@ export default function App() {
         onRemoveScheme={handleRemoveFromPacket}
         onClearPacket={handleClearPacket}
       />
+
+      {/* Floating Bottom-Right Sahayak Chat Popover */}
+      <div
+        role="dialog"
+        aria-label="YojanaSetu Sahayak Chat"
+        className={
+          isChatOpen
+            ? 'fixed bottom-4 sm:bottom-5 right-4 sm:right-5 z-50 w-[calc(100vw-2rem)] sm:w-96 h-[min(74dvh,560px)] rounded-2xl border border-[#E5E2DC] dark:border-[#2A2D34] bg-[#F8F7F4] dark:bg-[#111215] shadow-xl overflow-hidden flex flex-col'
+            : 'hidden'
+        }
+      >
+        <SahayakChat
+          packetSchemes={packetSchemes}
+          onTogglePacket={handleTogglePacket}
+          onOpenFinder={handleOpenFinderFromChat}
+          onOpenAudit={() => {
+            setActiveTab('audit');
+            setIsChatOpen(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onSyncMode={(mode, dims) => {
+            setExecutionMode(mode);
+            if (dims) setDimensions(dims);
+          }}
+          onClose={() => setIsChatOpen(false)}
+        />
+      </div>
+
+      {/* Compact Square Bottom-Right Sahayak Chat Launcher */}
+      {!isChatOpen && (
+        <button
+          type="button"
+          onClick={() => setIsChatOpen(true)}
+          aria-label="Open Sahayak Chat"
+          title="Open YojanaSetu Sahayak Chat"
+          className="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-xl bg-[#D95D24] hover:bg-[#C24E19] dark:bg-[#E86A33] dark:hover:bg-[#D95D24] text-white shadow-md border border-[#B84A18]/25 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className="w-6 h-6"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="3.5" y="4" width="17" height="13.5" rx="3" />
+            <path d="M8 17.5L5.5 20.5V17.5" />
+            <circle cx="12" cy="10.75" r="2.1" />
+            <path d="M12 6.8v1.1M12 13.6v1.1M8.05 10.75h1.1M14.85 10.75h1.1" />
+          </svg>
+        </button>
+      )}
     </div>
   );
 }

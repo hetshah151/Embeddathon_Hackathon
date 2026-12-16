@@ -15,8 +15,8 @@ import {
   Plus,
   Tag
 } from 'lucide-react';
-import type { Scheme, SearchResultItem, SimilarSchemesResponse } from '../types/scheme.js';
-import { extractMatchedConceptTags } from '../utils/conceptTags.js';
+import type { Scheme, SearchResultItem, SimilarSchemesResponse } from '../types/scheme.ts';
+import { extractMatchedConceptTags } from '../utils/conceptTags.ts';
 
 interface SchemeCardProps {
   item: SearchResultItem;

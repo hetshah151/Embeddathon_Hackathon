@@ -12,7 +12,7 @@ import type {
   SchemeOverlapPair,
   ExecutionMode,
   AuditApiCallLog
-} from '../src/types/scheme.js';
+} from '../src/types/scheme.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -313,7 +313,15 @@ export class Param2EmbeddingService {
     this.apiKey = process.env.PARAM2_API_KEY || '';
     // User requested live endpoint & model
     this.endpointUrl = process.env.PARAM2_ENDPOINT_URL || 'https://api-3cf4b59f.bharatgen.com/v1/embeddings';
-    this.modelName = process.env.PARAM2_MODEL_NAME || 'param2-embedding';
+    this.modelName = this.normalizeModelName(process.env.PARAM2_MODEL_NAME || 'param2-embedding');
+  }
+
+  private normalizeModelName(name: string): string {
+    const trimmed = name.trim();
+    if (!trimmed || trimmed.toLowerCase() === 'param2-embedded') {
+      return 'param2-embedding';
+    }
+    return trimmed;
   }
 
   private normalizeQueryKey(q: string): string {
@@ -426,7 +434,7 @@ export class Param2EmbeddingService {
   public setRuntimeConfig(config: { apiKey?: string; endpointUrl?: string; modelName?: string }) {
     if (config.apiKey !== undefined) this.apiKey = config.apiKey.trim();
     if (config.endpointUrl) this.endpointUrl = config.endpointUrl.trim();
-    if (config.modelName) this.modelName = config.modelName.trim();
+    if (config.modelName) this.modelName = this.normalizeModelName(config.modelName);
   }
 
   public async initialize(): Promise<void> {
@@ -595,7 +603,16 @@ export class Param2EmbeddingService {
               break;
             }
           } catch (batchErr) {
-            console.warn(`Batch ${i} failed, falling back to sequential indexing:`, batchErr);
+            const batchErrMsg = batchErr instanceof Error ? batchErr.message : String(batchErr);
+            // Do not attempt sequential fallback on auth/model-access errors (401/403)
+            if (
+              batchErrMsg.includes('HTTP 401') ||
+              batchErrMsg.includes('HTTP 403') ||
+              batchErrMsg.includes('team_model_access_denied')
+            ) {
+              throw batchErr;
+            }
+            console.warn(`Batch ${i} failed, falling back to sequential indexing:`, batchErrMsg);
             batchFailed = true;
             break;
           }
@@ -669,8 +686,8 @@ export class Param2EmbeddingService {
           };
         }
       } catch (err: unknown) {
-        console.error('Live indexing failed:', err);
         const errMsg = err instanceof Error ? err.message : String(err);
+        console.warn('Live indexing halted:', errMsg);
         this.isIndexingInProgress = false;
 
         addAuditLog({
@@ -763,6 +780,36 @@ export class Param2EmbeddingService {
     });
   }
 
+  private async discoverAuthorizedEmbeddingModel(authHeader: string): Promise<string | null> {
+    try {
+      const modelsUrl = this.endpointUrl.replace(/\/embeddings\/?$/, '/models');
+      if (modelsUrl === this.endpointUrl) return null;
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      try {
+        const res = await fetch(modelsUrl, {
+          method: 'GET',
+          headers: { 'Authorization': authHeader },
+          signal: controller.signal
+        });
+        if (!res.ok) return null;
+        const json = (await res.json()) as { data?: Array<{ id: string }> };
+        const ids = (json.data || []).map((m) => m.id).filter(Boolean);
+        if (ids.length === 0) return null;
+        const preferred =
+          ids.find((id) => id === 'param2-embedding') ||
+          ids.find((id) => id.toLowerCase().includes('param2') && id.toLowerCase().includes('embed')) ||
+          ids.find((id) => id.toLowerCase().includes('embed')) ||
+          ids[0];
+        return preferred || null;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    } catch {
+      return null;
+    }
+  }
+
   /**
    * Calls Param 2 Embedding API with automatic retry
    */
@@ -772,6 +819,7 @@ export class Param2EmbeddingService {
     delayMs = 500
   ): Promise<number[][]> {
     let lastError: Error | null = null;
+    let triedModelRecovery = false;
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
@@ -803,6 +851,20 @@ export class Param2EmbeddingService {
 
         if (!res.ok) {
           const errText = await res.text();
+          if (
+            res.status === 403 &&
+            !triedModelRecovery &&
+            (errText.includes('team_model_access_denied') || errText.includes('model name is invalid'))
+          ) {
+            triedModelRecovery = true;
+            const discovered = await this.discoverAuthorizedEmbeddingModel(authHeader);
+            const nextModel = discovered || (this.modelName !== 'param2-embedding' ? 'param2-embedding' : null);
+            if (nextModel && nextModel !== this.modelName) {
+              console.warn(`Model '${this.modelName}' rejected (403); switching to authorized model '${nextModel}' and retrying.`);
+              this.modelName = nextModel;
+              continue;
+            }
+          }
           throw new Error(`HTTP ${res.status}: ${errText}`);
         }
 

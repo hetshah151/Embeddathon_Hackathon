@@ -12,7 +12,7 @@ import {
   ArrowLeftRight,
   Sparkles
 } from 'lucide-react';
-import type { Scheme, SemanticClustersResponse } from '../types/scheme.js';
+import type { Scheme, SemanticClustersResponse } from '../types/scheme.ts';
 
 interface BrowseAllSchemesProps {
   schemes: Scheme[];
@@ -71,11 +71,11 @@ export const BrowseAllSchemes: React.FC<BrowseAllSchemesProps> = ({ schemes, onS
   });
 
   return (
-    <div className="py-6 sm:py-8">
+    <div className="py-4 sm:py-6">
       {/* Intro header + View Toggle */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-5">
         <div>
-          <h2 className="text-2xl font-bold text-[#18181B] dark:text-[#F4F4F5] tracking-tight mb-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#18181B] dark:text-[#F4F4F5] tracking-tight mb-1">
             Official Government of India Schemes Directory
           </h2>
           <p className="text-xs sm:text-sm text-[#52525B] dark:text-[#A1A1AA]">

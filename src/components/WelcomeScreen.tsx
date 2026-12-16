@@ -168,6 +168,40 @@ const LIFE_STAGE_STARTERS = [
   }
 ];
 
+interface OrbitalNode {
+  kind: 'script' | 'icon';
+  char?: string;
+  iconKey?: 'globe' | 'languages' | 'shield' | 'sparkles';
+  angleDeg: number;
+  highlighted: boolean;
+}
+
+const ORBITAL_RING_NODES: OrbitalNode[] = [
+  { kind: 'script', char: 'अ', angleDeg: 0, highlighted: true },
+  { kind: 'script', char: 'ક', angleDeg: 22.5, highlighted: false },
+  { kind: 'icon', iconKey: 'languages', angleDeg: 45, highlighted: true },
+  { kind: 'script', char: 'தமிழ்', angleDeg: 67.5, highlighted: false },
+  { kind: 'script', char: 'తె', angleDeg: 90, highlighted: true },
+  { kind: 'script', char: 'ব', angleDeg: 112.5, highlighted: false },
+  { kind: 'icon', iconKey: 'globe', angleDeg: 135, highlighted: false },
+  { kind: 'script', char: 'ੴ', angleDeg: 157.5, highlighted: true },
+  { kind: 'script', char: 'ക', angleDeg: 180, highlighted: false },
+  { kind: 'script', char: 'ಕ', angleDeg: 202.5, highlighted: false },
+  { kind: 'icon', iconKey: 'shield', angleDeg: 225, highlighted: true },
+  { kind: 'script', char: 'ଓ', angleDeg: 247.5, highlighted: false },
+  { kind: 'script', char: 'اردو', angleDeg: 270, highlighted: false },
+  { kind: 'script', char: 'म', angleDeg: 292.5, highlighted: true },
+  { kind: 'icon', iconKey: 'sparkles', angleDeg: 315, highlighted: false },
+  { kind: 'script', char: 'A', angleDeg: 337.5, highlighted: false }
+];
+
+const CORNER_DRIFT_GLYPHS = [
+  { char: 'श', leftPct: 6, topPct: 12, sizePx: 32, enterDelay: '0.05s', floatDuration: '6.5s', floatDelay: '-0.8s', floatY: '-8px' },
+  { char: 'ग', leftPct: 93, topPct: 14, sizePx: 30, enterDelay: '0.12s', floatDuration: '7.1s', floatDelay: '-2.1s', floatY: '-9px' },
+  { char: 'த', leftPct: 5, topPct: 84, sizePx: 32, enterDelay: '0.18s', floatDuration: '6.8s', floatDelay: '-1.4s', floatY: '-8px' },
+  { char: 'न', leftPct: 94, topPct: 84, sizePx: 34, enterDelay: '0.24s', floatDuration: '7.2s', floatDelay: '-2.9s', floatY: '-10px' }
+];
+
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   onLaunchFinder,
   onOpenAudit,
@@ -178,48 +212,150 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   const [activePipelineId, setActivePipelineId] = useState<string>('hindi_farmer');
   const activePipeline = PIPELINE_DEMOS.find((d) => d.id === activePipelineId) || PIPELINE_DEMOS[0];
 
+  const renderOrbitalIcon = (iconKey?: OrbitalNode['iconKey']) => {
+    if (iconKey === 'globe') return <Globe2 className="w-3.5 h-3.5" />;
+    if (iconKey === 'languages') return <Languages className="w-3.5 h-3.5" />;
+    if (iconKey === 'shield') return <ShieldCheck className="w-3.5 h-3.5" />;
+    return <Sparkles className="w-3.5 h-3.5" />;
+  };
+
   return (
-    <div className="py-6 sm:py-10 space-y-12 sm:space-y-16">
-      {/* 1. Hero Headline & CTAs */}
-      <section className="text-center max-w-3xl mx-auto px-2">
-        {/* Event Badge */}
-        <div className="animate-fade-up inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] shadow-[0_1px_3px_rgba(0,0,0,0.03)] text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] mb-5">
-          <span className="w-2 h-2 rounded-full bg-[#D95D24] dark:bg-[#E86A33] animate-ping" />
-          <span className="text-[#18181B] dark:text-[#F4F4F5] font-bold">BharatGen Embeddathon 2026</span>
-          <span className="text-[#A1A1AA] dark:text-[#52525B]">•</span>
-          <span className="text-[#D95D24] dark:text-[#E86A33]">Techfest, IIT Bombay</span>
+    <div className="py-3 sm:py-6 space-y-8 sm:space-y-14">
+      {/* 1. Clean Hero with Slow 45s Outer Orbital Ring & Warm Orange Accents */}
+      <section className="relative overflow-hidden rounded-2xl py-12 sm:py-18 px-3 sm:px-8 text-center">
+        {/* Subtle Corner Ambient Drift Glyphs */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
+          {CORNER_DRIFT_GLYPHS.map((glyph, idx) => (
+            <span
+              key={`${glyph.char}-${idx}`}
+              style={{
+                left: `${glyph.leftPct}%`,
+                top: `${glyph.topPct}%`,
+                fontSize: `${glyph.sizePx}px`,
+                transform: 'translate(-50%, -50%)',
+                ['--enter-delay' as string]: glyph.enterDelay
+              }}
+              className="hidden sm:inline-block absolute font-bold text-[#18181B] dark:text-[#F4F4F5] leading-none indic-glyph-enter"
+            >
+              <span
+                style={{
+                  ['--float-duration' as string]: glyph.floatDuration,
+                  ['--float-delay' as string]: glyph.floatDelay,
+                  ['--float-y' as string]: glyph.floatY
+                }}
+                className="inline-block indic-float-drift"
+              >
+                {glyph.char}
+              </span>
+            </span>
+          ))}
         </div>
 
-        {/* Title */}
-        <h1 className="animate-fade-up-2 text-3xl sm:text-5xl font-extrabold tracking-tight text-[#18181B] dark:text-[#F4F4F5] leading-[1.15] mb-4">
-          Citizen Welfare in <br className="hidden sm:inline" />
-          <span className="text-[#D95D24] dark:text-[#E86A33]">Your Mother Tongue</span>
-        </h1>
+        {/* Slow 45s Outer Orbital Ring with Script Characters & Civic Nodes */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none"
+        >
+          <div className="relative w-[330px] h-[330px] sm:w-[500px] sm:h-[500px] md:w-[560px] md:h-[560px] rounded-full border border-dashed border-[#D95D24]/20 dark:border-[#F97316]/20 animate-[spin_45s_linear_infinite]">
+            {ORBITAL_RING_NODES.map((node, idx) => {
+              const rad = (node.angleDeg * Math.PI) / 180;
+              const xPct = 50 + Math.cos(rad) * 50;
+              const yPct = 50 + Math.sin(rad) * 50;
 
-        {/* Editorial Subtitle */}
-        <p className="animate-fade-up-3 text-sm sm:text-base text-[#52525B] dark:text-[#A1A1AA] max-w-2xl mx-auto leading-relaxed mb-8">
-          Bridging India's linguistic barrier in public policy discovery. Powered strictly by 
-          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]"> BharatGen's Param 2 Embedding model</span>, 
-          YojanaSetu maps everyday citizen utterances across 22 scheduled national languages directly to {totalSchemes || 35} verified Government of India welfare schemes.
-        </p>
+              return (
+                <div
+                  key={`orbit-${idx}`}
+                  style={{
+                    left: `${xPct.toFixed(2)}%`,
+                    top: `${yPct.toFixed(2)}%`
+                  }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2"
+                >
+                  <div className="animate-[spin_45s_linear_infinite_reverse]">
+                    {node.kind === 'script' ? (
+                      <span
+                        style={
+                          node.highlighted
+                            ? { boxShadow: '0 0 18px rgba(217, 93, 36, 0.35)' }
+                            : undefined
+                        }
+                        className={
+                          node.highlighted
+                            ? 'inline-flex items-center justify-center min-w-[30px] sm:min-w-[38px] h-[30px] sm:h-[38px] px-2 rounded-full bg-[#FFF7ED]/95 dark:bg-[#2A1D15]/95 border border-[#D95D24]/40 dark:border-[#F97316]/45 text-xs sm:text-base font-extrabold text-[#D95D24] dark:text-[#F97316]'
+                            : 'inline-flex items-center justify-center text-sm sm:text-xl font-bold text-[#18181B]/20 dark:text-[#F4F4F5]/20'
+                        }
+                      >
+                        {node.char}
+                      </span>
+                    ) : (
+                      <span
+                        style={
+                          node.highlighted
+                            ? { boxShadow: '0 0 18px rgba(217, 93, 36, 0.35)' }
+                            : undefined
+                        }
+                        className={
+                          node.highlighted
+                            ? 'inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFF7ED]/95 dark:bg-[#2A1D15]/95 border border-[#D95D24]/40 dark:border-[#F97316]/45 text-[#D95D24] dark:text-[#F97316]'
+                            : 'inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#FFFFFF]/80 dark:bg-[#1A1C20]/80 border border-[#E5E2DC] dark:border-[#2A2D34] text-[#71717A] dark:text-[#A1A1AA]'
+                        }
+                      >
+                        {renderOrbitalIcon(node.iconKey)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
 
-        {/* Primary CTA Buttons */}
-        <div className="animate-fade-up-4 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-md mx-auto">
-          <button
-            onClick={onLaunchFinder}
-            className="w-full sm:w-auto min-h-[48px] px-8 py-3 rounded-xl bg-[#D95D24] hover:bg-[#C24E19] dark:bg-[#E86A33] dark:hover:bg-[#D95D24] active:scale-95 text-white text-sm font-bold shadow-[0_2px_8px_rgba(217,93,36,0.2)] hover:shadow-[0_4px_16px_rgba(217,93,36,0.28)] transition-all flex items-center justify-center space-x-2 cursor-pointer"
-          >
-            <span>Launch Scheme Finder</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
+        {/* Unobstructed Center Hero Content */}
+        <div className="relative z-10 max-w-lg sm:max-w-xl mx-auto px-4 py-5 sm:py-6 rounded-2xl bg-[#F8F7F4]/88 dark:bg-[#111215]/88 sm:bg-[#F8F7F4]/70 sm:dark:bg-[#111215]/70">
+          {/* Clean Matte YojanaSetu Emblem */}
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#D95D24] dark:bg-[#E86A33] flex items-center justify-center text-white mx-auto mb-4 sm:mb-5 shadow-xs">
+            <svg viewBox="0 0 36 36" fill="none" className="w-8 h-8 sm:w-9 sm:h-9">
+              <circle cx="18" cy="18" r="13" stroke="#FFFFFF" strokeWidth="1.6" strokeOpacity="0.92" />
+              <circle cx="18" cy="18" r="8" stroke="#FFFFFF" strokeWidth="1.1" strokeOpacity="0.55" strokeDasharray="2 2.5" />
+              <circle cx="18" cy="18" r="3" fill="#FFFFFF" />
+              <path
+                d="M18 5v4.5M18 26.5V31M5 18h4.5M26.5 18H31M8.8 8.8l3.2 3.2M24 24l3.2 3.2M8.8 27.2l3.2-3.2M24 12l3.2-3.2"
+                stroke="#FFFFFF"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
 
-          <button
-            onClick={onOpenAudit}
-            className="w-full sm:w-auto min-h-[48px] px-6 py-3 rounded-xl bg-[#FFFFFF] dark:bg-[#1A1C20] hover:bg-[#F8F7F4] dark:hover:bg-[#111215] text-[#18181B] dark:text-[#F4F4F5] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D4D0C8] text-xs font-semibold transition-all flex items-center justify-center space-x-2 cursor-pointer"
-          >
-            <ShieldCheck className="w-4 h-4 text-[#15803D] dark:text-[#4ADE80]" />
-            <span>View Model Audit</span>
-          </button>
+          {/* Headline */}
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#18181B] dark:text-[#F4F4F5] leading-[1.15] mb-2.5 sm:mb-3">
+            Yojana<span className="text-[#D95D24] dark:text-[#E86A33]">Setu</span> — Multilingual Welfare Bridge
+          </h1>
+
+          {/* Concise Subtitle */}
+          <p className="text-xs sm:text-base text-[#52525B] dark:text-[#A1A1AA] max-w-md sm:max-w-xl mx-auto leading-relaxed mb-6 sm:mb-7">
+            22 Indian Languages • One Semantic Meaning • Powered by BharatGen Param 2
+          </p>
+
+          {/* Direct Launch Action */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3.5 max-w-md mx-auto">
+            <button
+              type="button"
+              onClick={onLaunchFinder}
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[48px] px-6 py-2.5 rounded-xl bg-[#D95D24] hover:bg-[#C24E19] dark:bg-[#E86A33] dark:hover:bg-[#D95D24] active:scale-[0.98] text-white text-xs sm:text-sm font-bold shadow-xs transition-colors flex items-center justify-center space-x-2 cursor-pointer"
+            >
+              <span>Launch Scheme Finder →</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenAudit}
+              className="w-full sm:w-auto min-h-[44px] sm:min-h-[48px] px-5 py-2.5 rounded-xl bg-[#FFFFFF] dark:bg-[#1A1C20] hover:bg-[#F8F7F4] dark:hover:bg-[#111215] text-[#18181B] dark:text-[#F4F4F5] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D4D0C8] text-xs font-semibold transition-colors flex items-center justify-center space-x-2 cursor-pointer"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#15803D] dark:text-[#4ADE80]" />
+              <span>View Model Audit</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -248,13 +384,13 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       </section>
 
       {/* 3. Interactive Cross-Lingual Vector Flow Infographic */}
-      <section className="max-w-5xl mx-auto px-4">
-        <div className="text-center mb-6">
-          <div className="inline-flex items-center space-x-1.5 text-xs font-bold uppercase tracking-wider text-[#D95D24] dark:text-[#E86A33] mb-1">
+      <section className="max-w-5xl mx-auto px-1 sm:px-4">
+        <div className="text-center mb-4 sm:mb-6">
+          <div className="inline-flex items-center space-x-1.5 text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#D95D24] dark:text-[#E86A33] mb-1">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Interactive Architecture Infographic</span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#18181B] dark:text-[#F4F4F5] tracking-tight">
+          <h2 className="text-lg sm:text-2xl font-bold text-[#18181B] dark:text-[#F4F4F5] tracking-tight">
             How Param 2 Connects Diverse Mother Tongues to English Policy
           </h2>
           <p className="text-xs sm:text-sm text-[#52525B] dark:text-[#A1A1AA] max-w-xl mx-auto mt-1">
@@ -263,7 +399,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         </div>
 
         {/* 4 Interactive Language Switcher Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-6">
+        <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-4 sm:mb-6">
           {PIPELINE_DEMOS.map((demo) => {
             const isSelected = demo.id === activePipelineId;
             return (
@@ -271,9 +407,9 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                 key={demo.id}
                 type="button"
                 onClick={() => setActivePipelineId(demo.id)}
-                className={`min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center space-x-1.5 ${
+                className={`min-h-[36px] sm:min-h-[40px] px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center space-x-1.5 ${
                   isSelected
-                    ? 'bg-[#18181B] dark:bg-[#E86A33] text-white shadow-xs scale-[1.02]'
+                    ? 'bg-[#18181B] dark:bg-[#E86A33] text-white shadow-xs'
                     : 'bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5] hover:border-[#A1A1AA]'
                 }`}
               >
@@ -284,10 +420,10 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
         </div>
 
         {/* 3-Stage Pipeline Visual Container */}
-        <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] rounded-2xl border border-[#E5E2DC] dark:border-[#2A2D34] p-5 sm:p-7 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] rounded-2xl border border-[#E5E2DC] dark:border-[#2A2D34] p-3.5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] transition-all">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-center">
             {/* Stage 1: Raw Indic Utterance (4 cols) */}
-            <div className="lg:col-span-4 bg-[#FAF9F6] dark:bg-[#111215] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-xl p-4 sm:p-5 flex flex-col justify-between min-h-[220px]">
+            <div className="lg:col-span-4 bg-[#FAF9F6] dark:bg-[#111215] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-xl p-3.5 sm:p-5 flex flex-col justify-between min-h-[190px] sm:min-h-[220px]">
               <div>
                 <div className="flex items-center justify-between gap-1.5 mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#71717A] dark:text-[#A1A1AA]">
@@ -373,12 +509,12 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       </section>
 
       {/* 4. Visual "How to Use YojanaSetu in 30 Seconds" Strip */}
-      <section className="max-w-5xl mx-auto px-4">
-        <div className="text-center mb-6">
+      <section className="max-w-5xl mx-auto px-1 sm:px-4">
+        <div className="text-center mb-4 sm:mb-6">
           <span className="text-[11px] font-bold uppercase tracking-wider text-[#D95D24] dark:text-[#E86A33] block mb-1">
             User Experience Guide
           </span>
-          <h2 className="text-2xl font-bold text-[#18181B] dark:text-[#F4F4F5] tracking-tight">
+          <h2 className="text-lg sm:text-2xl font-bold text-[#18181B] dark:text-[#F4F4F5] tracking-tight">
             How to Use YojanaSetu in 30 Seconds
           </h2>
           <p className="text-xs sm:text-sm text-[#52525B] dark:text-[#A1A1AA] max-w-xl mx-auto mt-1">
@@ -386,9 +522,9 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5">
           {/* Card 1 */}
-          <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] p-5 rounded-2xl border border-[#E5E2DC] dark:border-[#2A2D34] shadow-xs flex flex-col justify-between hover:border-[#D4D0C8] dark:hover:border-[#3F434C] transition-all">
+          <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] p-3.5 sm:p-5 rounded-2xl border border-[#E5E2DC] dark:border-[#2A2D34] shadow-xs flex flex-col justify-between hover:border-[#D4D0C8] dark:hover:border-[#3F434C] transition-all">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="w-8 h-8 rounded-xl bg-[#FFF7ED] dark:bg-[#2A1D15] text-[#D95D24] dark:text-[#E86A33] border border-[#FED7AA] dark:border-[#4D2D1B] flex items-center justify-center font-extrabold text-xs">
@@ -530,44 +666,44 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       </section>
 
       {/* 6. Impact & Coverage Stat Strip */}
-      <section className="max-w-5xl mx-auto px-4">
-        <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-2xl p-5 sm:p-7 shadow-xs">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center divide-y md:divide-y-0 md:divide-x divide-[#F4F2EE] dark:divide-[#2A2D34]">
+      <section className="max-w-5xl mx-auto px-1 sm:px-4">
+        <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-2xl p-3.5 sm:p-6 shadow-xs">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 text-center divide-y md:divide-y-0 md:divide-x divide-[#F4F2EE] dark:divide-[#2A2D34]">
             <div className="pt-2 md:pt-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-[#18181B] dark:text-[#F4F4F5] block mb-1">
+              <span className="text-xl sm:text-3xl font-extrabold text-[#18181B] dark:text-[#F4F4F5] block mb-0.5 sm:mb-1">
                 22+
               </span>
-              <span className="text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] block">
+              <span className="text-[11px] sm:text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] block">
                 Indic Languages &amp; Scripts
               </span>
               <span className="text-[10px] text-[#71717A] dark:text-[#71717A] block mt-0.5">Zero Translation Overhead</span>
             </div>
 
             <div className="pt-2 md:pt-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-[#18181B] dark:text-[#F4F4F5] block mb-1">
+              <span className="text-xl sm:text-3xl font-extrabold text-[#18181B] dark:text-[#F4F4F5] block mb-0.5 sm:mb-1">
                 2048
               </span>
-              <span className="text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] block">
+              <span className="text-[11px] sm:text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] block">
                 Float64 Dense Dimensions
               </span>
               <span className="text-[10px] text-[#71717A] dark:text-[#71717A] block mt-0.5">High-Capacity Geometry</span>
             </div>
 
             <div className="pt-2 md:pt-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-[#18181B] dark:text-[#F4F4F5] block mb-1">
+              <span className="text-xl sm:text-3xl font-extrabold text-[#18181B] dark:text-[#F4F4F5] block mb-0.5 sm:mb-1">
                 {totalSchemes || 35}
               </span>
-              <span className="text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] block">
+              <span className="text-[11px] sm:text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] block">
                 Verified Flagship Schemes
               </span>
               <span className="text-[10px] text-[#71717A] dark:text-[#71717A] block mt-0.5">Direct Official Govt Portals</span>
             </div>
 
             <div className="pt-2 md:pt-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-[#15803D] dark:text-[#4ADE80] block mb-1">
+              <span className="text-xl sm:text-3xl font-extrabold text-[#15803D] dark:text-[#4ADE80] block mb-0.5 sm:mb-1">
                 0 LLMs
               </span>
-              <span className="text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] block">
+              <span className="text-[11px] sm:text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] block">
                 100% Param 2 Compliant
               </span>
               <span className="text-[10px] text-[#71717A] dark:text-[#71717A] block mt-0.5">Mathematical Cosine Ranking</span>
@@ -577,8 +713,8 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
       </section>
 
       {/* 7. Launch Banner */}
-      <section className="text-center max-w-2xl mx-auto px-4 pb-2">
-        <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-2xl p-6 sm:p-8 shadow-xs">
+      <section className="text-center max-w-2xl mx-auto px-1 sm:px-4 pb-2">
+        <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-2xl p-4 sm:p-7 shadow-xs">
           <h3 className="text-lg sm:text-xl font-bold text-[#18181B] dark:text-[#F4F4F5] mb-2">
             Ready to find welfare schemes for your family or village?
           </h3>

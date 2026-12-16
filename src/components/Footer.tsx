@@ -1,8 +1,9 @@
 import React from 'react';
-import { ShieldCheck, ArrowRight, RefreshCw, Sparkles } from 'lucide-react';
+import { ShieldCheck, RefreshCw } from 'lucide-react';
+import type { AppTab } from './Header.tsx';
 
 interface FooterProps {
-  onNavigateTab: (tab: 'welcome' | 'search' | 'browse' | 'audit') => void;
+  onNavigateTab: (tab: AppTab) => void;
   onTriggerReindex?: () => void;
   isReindexing?: boolean;
 }
@@ -13,7 +14,7 @@ export const Footer: React.FC<FooterProps> = ({
   isReindexing = false
 }) => {
   return (
-    <footer className="mt-16 border-t border-[#E5E2DC] dark:border-[#2A2D34] bg-[#FFFFFF] dark:bg-[#1A1C20] pt-10 pb-8 text-xs text-[#52525B] dark:text-[#A1A1AA]">
+    <footer className="mt-8 sm:mt-12 border-t border-[#E5E2DC] dark:border-[#2A2D34] bg-[#FFFFFF] dark:bg-[#1A1C20] pt-6 sm:pt-8 pb-8 sm:pb-12 text-xs text-[#52525B] dark:text-[#A1A1AA]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6">
         {/* Main Footer Grid */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#F4F2EE] dark:border-[#2A2D34]">
@@ -56,7 +57,7 @@ export const Footer: React.FC<FooterProps> = ({
                   onClick={() => onNavigateTab('welcome')}
                   className="hover:text-[#D95D24] dark:hover:text-[#E86A33] transition-colors cursor-pointer text-left text-[#52525B] dark:text-[#A1A1AA]"
                 >
-                  Welcome Overview
+                  Welcome &amp; Architecture
                 </button>
               </li>
               <li>
@@ -113,9 +114,9 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Attribution Bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
+        <div className="pt-5 sm:pt-6 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left text-[11px] text-[#71717A] dark:text-[#A1A1AA]">
           <div>
-            Built for <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">BharatGen Embeddathon 2026</span> • Techfest, IIT Bombay • Developed by <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">Nayan Thakkar</span>
+            <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">Team : Prompt Pirates</span> • Built for <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">BharatGen Embeddathon 2026</span> • Techfest, IIT Bombay
           </div>
 
           <div className="flex items-center space-x-3">

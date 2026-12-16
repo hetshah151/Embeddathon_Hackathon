@@ -276,17 +276,17 @@ export const SearchHero: React.FC<SearchHeroProps> = ({
   const activeVoiceLabel = VOICE_LANGUAGES.find((l) => l.code === voiceLang)?.label || 'हिन्दी';
 
   return (
-    <div className="py-4 sm:py-8 border-b border-[#E5E2DC] dark:border-[#2A2D34] transition-colors">
+    <div className="py-3 sm:py-6 border-b border-[#E5E2DC] dark:border-[#2A2D34] transition-colors">
       {/* Editorial Headline */}
-      <div className="text-center max-w-3xl mx-auto mb-5 sm:mb-6 px-1">
-        <div className="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] text-[11px] sm:text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] mb-3">
-          <Languages className="w-3.5 h-3.5 text-[#D95D24] dark:text-[#E86A33]" />
-          <span>Cross-Lingual Param 2 Meaning Search across 22 Indic Languages</span>
+      <div className="text-center max-w-3xl mx-auto mb-4 sm:mb-6 px-1">
+        <div className="inline-flex items-center space-x-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] text-[10px] sm:text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] mb-2.5">
+          <Languages className="w-3.5 h-3.5 text-[#D95D24] dark:text-[#E86A33] flex-shrink-0" />
+          <span>Cross-Lingual Param 2 Search · 22 Indic Languages</span>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#18181B] dark:text-[#F4F4F5] leading-tight mb-2">
+        <h1 className="text-xl sm:text-4xl font-extrabold tracking-tight text-[#18181B] dark:text-[#F4F4F5] leading-tight mb-1.5 sm:mb-2">
           Find Citizen Welfare in <span className="text-[#D95D24] dark:text-[#E86A33]">Any Indian Language</span>
         </h1>
-        <p className="text-xs sm:text-base text-[#52525B] dark:text-[#A1A1AA] max-w-2xl mx-auto px-2">
+        <p className="text-xs sm:text-base text-[#52525B] dark:text-[#A1A1AA] max-w-2xl mx-auto px-1">
           Type or speak naturally in your mother tongue. Param 2 extracts dense semantic vectors to match official English policy benefits with high confidence.
         </p>
       </div>
@@ -435,7 +435,7 @@ export const SearchHero: React.FC<SearchHeroProps> = ({
               key={idx}
               type="button"
               onClick={() => handlePillClick(sample.text)}
-              className="snap-start flex-shrink-0 group flex items-center space-x-2 min-h-[44px] px-3.5 py-2 rounded-xl bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D95D24] dark:hover:border-[#E86A33] active:bg-[#FDF8F5] dark:active:bg-[#111215] text-left text-xs transition-all shadow-[0_1px_2px_rgba(0,0,0,0.02)] cursor-pointer"
+              className="snap-start flex-shrink-0 group flex items-center space-x-1.5 sm:space-x-2 min-h-[36px] sm:min-h-[42px] px-3 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D95D24] dark:hover:border-[#E86A33] active:bg-[#FDF8F5] dark:active:bg-[#111215] text-left text-xs transition-all shadow-[0_1px_2px_rgba(0,0,0,0.02)] cursor-pointer"
             >
               <span className="font-bold text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#F8F7F4] dark:bg-[#111215] text-[#D95D24] dark:text-[#E86A33] border border-[#E5E2DC] dark:border-[#2A2D34] group-hover:bg-[#D95D24] group-hover:text-white dark:group-hover:bg-[#E86A33] transition-colors">
                 {sample.label}
@@ -449,7 +449,7 @@ export const SearchHero: React.FC<SearchHeroProps> = ({
       </div>
 
       {/* Category Filter Chips */}
-      <div className="max-w-4xl mx-auto mt-4 pt-3.5 border-t border-[#E5E2DC]/70 dark:border-[#2A2D34]">
+      <div className="max-w-4xl mx-auto mt-3 pt-3 border-t border-[#E5E2DC]/70 dark:border-[#2A2D34]">
         <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar snap-x py-1">
           <span className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] flex items-center space-x-1 flex-shrink-0 pr-1.5">
             <Filter className="w-3.5 h-3.5 text-[#71717A] dark:text-[#A1A1AA]" />
@@ -459,7 +459,7 @@ export const SearchHero: React.FC<SearchHeroProps> = ({
             <button
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              className={`min-h-[36px] sm:min-h-[38px] px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 selectedCategory === cat
                   ? 'bg-[#18181B] dark:bg-[#E86A33] text-white shadow-xs'
                   : 'bg-[#FFFFFF] dark:bg-[#1A1C20] text-[#52525B] dark:text-[#A1A1AA] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]'

@@ -17,7 +17,7 @@ import {
   Copy,
   Check
 } from 'lucide-react';
-import type { AuditApiCallLog, BenchmarkEvaluationResult, ExecutionMode } from '../types/scheme.js';
+import type { AuditApiCallLog, BenchmarkEvaluationResult, ExecutionMode } from '../types/scheme.ts';
 
 interface ModelAuditTabProps {
   onRefreshSearch: () => void;
@@ -137,7 +137,7 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
     }
   };
 
-  const handleReindexSchemes = async () => {
+  const handleReindexSchemes = async (): Promise<boolean> => {
     setIsLocalReindexing(true);
     setReindexNotification(null);
     try {
@@ -155,17 +155,21 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
         });
         await fetchStatusAndLogs();
         onRefreshSearch();
+        return true;
       } else {
         setReindexNotification({
           type: 'error',
-          message: data.error || 'Re-indexing failed. Please verify API key.'
+          message: data.error || 'Re-indexing failed. Please verify API key and model name.'
         });
+        await fetchStatusAndLogs();
+        return false;
       }
     } catch (err: unknown) {
       setReindexNotification({
         type: 'error',
         message: err instanceof Error ? err.message : 'Network error during re-indexing.'
       });
+      return false;
     } finally {
       setIsLocalReindexing(false);
     }
@@ -187,14 +191,21 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
       });
 
       if (res.ok) {
-        setConfigMessage('Configuration updated! Initiating live re-indexing...');
-        // Auto trigger reindex
-        await handleReindexSchemes();
-        await fetchStatusAndLogs();
+        const cfgData = await res.json();
+        if (cfgData.updatedConfig?.modelName) {
+          setCustomModelInput(cfgData.updatedConfig.modelName);
+        }
+        setConfigMessage('Configuration saved. Verifying live Param 2 connection...');
+        const ok = await handleReindexSchemes();
+        setConfigMessage(
+          ok
+            ? 'Live Param 2 connection verified and 35 schemes indexed!'
+            : 'Saved config, but live endpoint rejected the key or model (see notice above).'
+        );
       } else {
         setConfigMessage('Failed to update configuration.');
       }
-    } catch (err) {
+    } catch {
       setConfigMessage('Error connecting to server configuration endpoint.');
     } finally {
       setIsUpdatingConfig(false);
@@ -809,9 +820,20 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#18181B] dark:text-[#F4F4F5] uppercase tracking-wider mb-1">
-                Model Identifier
-              </label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-[11px] font-bold text-[#18181B] dark:text-[#F4F4F5] uppercase tracking-wider">
+                  Model Identifier
+                </label>
+                {customModelInput !== 'param2-embedding' && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomModelInput('param2-embedding')}
+                    className="text-[10px] font-semibold text-[#D95D24] dark:text-[#E86A33] hover:underline cursor-pointer"
+                  >
+                    Use param2-embedding
+                  </button>
+                )}
+              </div>
               <input
                 type="text"
                 value={customModelInput}
@@ -822,8 +844,14 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-2">
-            <span className="text-xs text-[#15803D] dark:text-[#4ADE80] font-medium">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <span
+              className={`text-xs font-medium ${
+                configMessage?.includes('rejected') || configMessage?.includes('Failed') || configMessage?.includes('Error')
+                  ? 'text-[#B91C1C] dark:text-[#F87171]'
+                  : 'text-[#15803D] dark:text-[#4ADE80]'
+              }`}
+            >
               {configMessage || ''}
             </span>
             <button

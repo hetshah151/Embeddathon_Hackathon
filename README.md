@@ -1,6 +1,6 @@
 # YojanaSetu (योजनासेतु)
 ### Multilingual Indian Citizen Scheme & Welfare Finder
-**Built for the BharatGen Embeddathon 2026 • Powered Solely by BharatGen's Param 2 Embedding • Developed by Nayan Thakkar**
+**Team : Prompt Pirates • Built for BharatGen Embeddathon 2026 • Techfest, IIT Bombay • Powered Solely by BharatGen's Param 2 Embedding**
 
 [![BharatGen Param 2](https://img.shields.io/badge/Param%202-2048d%20Embedding-D95D24.svg)](https://api-3cf4b59f.bharatgen.com/v1/embeddings)
 [![Zero-LLM Compliance](https://img.shields.io/badge/Compliance-100%25%20Zero--LLM%20Certified-15803D.svg)](#2-model-compliance-audit-ledger)
@@ -9,6 +9,15 @@
 [![MRR](https://img.shields.io/badge/MRR-0.98-15803D.svg)](#5-cross-lingual-benchmark-results)
 [![Languages](https://img.shields.io/badge/Languages-12%20Indian%20Scripts-D95D24.svg)](#4-multilingual-coverage--scripts)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+
+---
+
+## Model Compliance & Zero-LLM Declaration
+
+> **Strict Single-Model Guarantee**
+> - **Sole AI/ML Model:** BharatGen's **`param2-embedding`** (`https://api-3cf4b59f.bharatgen.com/v1/embeddings`, **`2048-D` vectors**) is the **only** AI/ML model used anywhere in this project.
+> - **Zero LLMs & Zero External AI APIs:** **Zero LLMs** (no Gemini, OpenAI, Claude, or generative text models), **zero external translation APIs**, **zero speech-to-text APIs**, and **zero external rerankers** exist anywhere in the codebase.
+> - **100% Deterministic Processing:** All scheme explanations, filters, concept tags, and benchmark scores (`Precision@1`, `Precision@3`, `MRR`) are produced deterministically in TypeScript from verified JSON records (`data/schemes.json`) and mathematical cosine similarity over `param2-embedding` vectors.
 
 ---
 
@@ -251,8 +260,8 @@ To deploy to Vercel or Google Cloud Run:
 
 ## 9. Credits & Competition Submission
 
+* **Team:** Team : Prompt Pirates • Built for BharatGen Embeddathon 2026 • Techfest, IIT Bombay
 * **Event:** BharatGen Embeddathon 2026 • Techfest, IIT Bombay
 * **Primary AI Engine:** BharatGen Param 2 Embedding (`param2-embedding`, 2048d)
-* **Author:** Nayan Thakkar
 * **Institutional Partners:** IIT Bombay • AIKosh • Department of Science & Technology (DST), Govt. of India
 * **License:** Apache 2.0

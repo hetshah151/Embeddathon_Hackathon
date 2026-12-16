@@ -6,7 +6,7 @@
  * (benefit amount, credit limit, demographic, collateral status, or operational mechanism).
  */
 
-import type { Scheme } from '../types/scheme.js';
+import type { Scheme } from '../types/scheme.ts';
 
 const CURATED_CONCEPT_TAGS: Record<string, string[]> = {
   'pm-kisan': [

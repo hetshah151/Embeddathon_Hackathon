@@ -1,5 +1,5 @@
-import type { BenchmarkQueryTest, BenchmarkEvaluationResult, ExecutionMode } from '../src/types/scheme.js';
-import { param2Service } from './param2Service.js';
+import type { BenchmarkQueryTest, BenchmarkEvaluationResult, ExecutionMode } from '../src/types/scheme.ts';
+import { param2Service } from './param2Service.ts';
 
 export const BENCHMARK_TEST_CASES: BenchmarkQueryTest[] = [
   {

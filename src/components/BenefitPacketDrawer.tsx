@@ -215,7 +215,7 @@ export const BenefitPacketDrawer: React.FC<BenefitPacketDrawerProps> = ({
   };
 
   return (
-    <div className="fixed bottom-0 inset-x-0 z-50 px-3 sm:px-6 pb-3 pointer-events-none">
+    <div className="fixed bottom-4 inset-x-0 z-40 px-3 sm:px-6 pr-20 sm:pr-24 pointer-events-none">
       <div className="max-w-5xl mx-auto pointer-events-auto bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#D4D0C8] dark:border-[#2A2D34] rounded-2xl shadow-[0_-8px_30px_rgba(24,24,27,0.12)] dark:shadow-[0_-8px_30px_rgba(0,0,0,0.5)] overflow-hidden">
         {/* Top Control Bar (Always Visible) */}
         <div className="px-4 py-3 bg-[#18181B] dark:bg-[#111215] text-white flex flex-wrap items-center justify-between gap-2.5">
