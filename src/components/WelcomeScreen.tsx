@@ -168,38 +168,39 @@ const LIFE_STAGE_STARTERS = [
   }
 ];
 
-interface OrbitalNode {
-  kind: 'script' | 'icon';
-  char?: string;
-  iconKey?: 'globe' | 'languages' | 'shield' | 'sparkles';
-  angleDeg: number;
+interface SideFloatingGlyph {
+  char: string;
+  leftPct: number;
+  topPct: number;
+  sizeClass: string;
   highlighted: boolean;
+  mobileVisible: boolean;
+  floatX: string;
+  floatY: string;
+  floatDuration: string;
+  floatDelay: string;
 }
 
-const ORBITAL_RING_NODES: OrbitalNode[] = [
-  { kind: 'script', char: 'अ', angleDeg: 0, highlighted: true },
-  { kind: 'script', char: 'ક', angleDeg: 22.5, highlighted: false },
-  { kind: 'icon', iconKey: 'languages', angleDeg: 45, highlighted: true },
-  { kind: 'script', char: 'தமிழ்', angleDeg: 67.5, highlighted: false },
-  { kind: 'script', char: 'తె', angleDeg: 90, highlighted: true },
-  { kind: 'script', char: 'ব', angleDeg: 112.5, highlighted: false },
-  { kind: 'icon', iconKey: 'globe', angleDeg: 135, highlighted: false },
-  { kind: 'script', char: 'ੴ', angleDeg: 157.5, highlighted: true },
-  { kind: 'script', char: 'ക', angleDeg: 180, highlighted: false },
-  { kind: 'script', char: 'ಕ', angleDeg: 202.5, highlighted: false },
-  { kind: 'icon', iconKey: 'shield', angleDeg: 225, highlighted: true },
-  { kind: 'script', char: 'ଓ', angleDeg: 247.5, highlighted: false },
-  { kind: 'script', char: 'اردو', angleDeg: 270, highlighted: false },
-  { kind: 'script', char: 'म', angleDeg: 292.5, highlighted: true },
-  { kind: 'icon', iconKey: 'sparkles', angleDeg: 315, highlighted: false },
-  { kind: 'script', char: 'A', angleDeg: 337.5, highlighted: false }
-];
+const SIDE_FLOATING_GLYPHS: SideFloatingGlyph[] = [
+  // Left Safe Zone: left 4% - 24%, top 14% - 84%
+  { char: 'अ', leftPct: 7, topPct: 16, sizeClass: 'text-2xl sm:text-4xl', highlighted: true, mobileVisible: true, floatX: '8px', floatY: '-12px', floatDuration: '5.6s', floatDelay: '-0.7s' },
+  { char: 'ક', leftPct: 21, topPct: 24, sizeClass: 'text-2xl sm:text-3xl', highlighted: false, mobileVisible: false, floatX: '-9px', floatY: '11px', floatDuration: '6.8s', floatDelay: '-2.1s' },
+  { char: 'தமிழ்', leftPct: 6, topPct: 36, sizeClass: 'text-lg sm:text-2xl', highlighted: false, mobileVisible: true, floatX: '7px', floatY: '-10px', floatDuration: '7.4s', floatDelay: '-3.5s' },
+  { char: 'ব', leftPct: 22, topPct: 47, sizeClass: 'text-2xl sm:text-3xl', highlighted: false, mobileVisible: false, floatX: '-8px', floatY: '13px', floatDuration: '5.9s', floatDelay: '-1.4s' },
+  { char: 'తె', leftPct: 6, topPct: 57, sizeClass: 'text-xl sm:text-3xl', highlighted: true, mobileVisible: true, floatX: '9px', floatY: '-11px', floatDuration: '6.4s', floatDelay: '-4.2s' },
+  { char: 'ക', leftPct: 20, topPct: 68, sizeClass: 'text-2xl sm:text-3xl', highlighted: false, mobileVisible: false, floatX: '-7px', floatY: '12px', floatDuration: '7.1s', floatDelay: '-2.8s' },
+  { char: 'म', leftPct: 8, topPct: 79, sizeClass: 'text-2xl sm:text-4xl', highlighted: true, mobileVisible: true, floatX: '8px', floatY: '-13px', floatDuration: '5.4s', floatDelay: '-1.1s' },
+  { char: 'ग', leftPct: 23, topPct: 83, sizeClass: 'text-xl sm:text-3xl', highlighted: false, mobileVisible: false, floatX: '-10px', floatY: '9px', floatDuration: '7.6s', floatDelay: '-4.9s' },
 
-const CORNER_DRIFT_GLYPHS = [
-  { char: 'श', leftPct: 6, topPct: 12, sizePx: 32, enterDelay: '0.05s', floatDuration: '6.5s', floatDelay: '-0.8s', floatY: '-8px' },
-  { char: 'ग', leftPct: 93, topPct: 14, sizePx: 30, enterDelay: '0.12s', floatDuration: '7.1s', floatDelay: '-2.1s', floatY: '-9px' },
-  { char: 'த', leftPct: 5, topPct: 84, sizePx: 32, enterDelay: '0.18s', floatDuration: '6.8s', floatDelay: '-1.4s', floatY: '-8px' },
-  { char: 'न', leftPct: 94, topPct: 84, sizePx: 34, enterDelay: '0.24s', floatDuration: '7.2s', floatDelay: '-2.9s', floatY: '-10px' }
+  // Right Safe Zone: left 76% - 94%, top 14% - 84%
+  { char: 'ੴ', leftPct: 92, topPct: 17, sizeClass: 'text-xl sm:text-3xl', highlighted: true, mobileVisible: true, floatX: '-8px', floatY: '12px', floatDuration: '6.1s', floatDelay: '-1.6s' },
+  { char: 'ଓ', leftPct: 78, topPct: 25, sizeClass: 'text-2xl sm:text-3xl', highlighted: false, mobileVisible: false, floatX: '9px', floatY: '-11px', floatDuration: '7.3s', floatDelay: '-3.9s' },
+  { char: 'اردو', leftPct: 92, topPct: 37, sizeClass: 'text-lg sm:text-2xl', highlighted: false, mobileVisible: true, floatX: '-7px', floatY: '10px', floatDuration: '6.6s', floatDelay: '-0.5s' },
+  { char: 'A', leftPct: 77, topPct: 48, sizeClass: 'text-2xl sm:text-3xl', highlighted: false, mobileVisible: false, floatX: '10px', floatY: '-12px', floatDuration: '5.5s', floatDelay: '-2.5s' },
+  { char: 'ಕ', leftPct: 93, topPct: 56, sizeClass: 'text-xl sm:text-3xl', highlighted: true, mobileVisible: true, floatX: '-9px', floatY: '-13px', floatDuration: '6.9s', floatDelay: '-4.6s' },
+  { char: 'த', leftPct: 79, topPct: 68, sizeClass: 'text-2xl sm:text-3xl', highlighted: false, mobileVisible: false, floatX: '8px', floatY: '11px', floatDuration: '7.8s', floatDelay: '-1.9s' },
+  { char: 'श', leftPct: 91, topPct: 79, sizeClass: 'text-2xl sm:text-4xl', highlighted: true, mobileVisible: true, floatX: '-8px', floatY: '-10px', floatDuration: '5.3s', floatDelay: '-3.1s' },
+  { char: 'न', leftPct: 77, topPct: 83, sizeClass: 'text-2xl sm:text-3xl', highlighted: false, mobileVisible: false, floatX: '7px', floatY: '12px', floatDuration: '6.3s', floatDelay: '-5.2s' }
 ];
 
 export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
@@ -212,38 +213,35 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
   const [activePipelineId, setActivePipelineId] = useState<string>('hindi_farmer');
   const activePipeline = PIPELINE_DEMOS.find((d) => d.id === activePipelineId) || PIPELINE_DEMOS[0];
 
-  const renderOrbitalIcon = (iconKey?: OrbitalNode['iconKey']) => {
-    if (iconKey === 'globe') return <Globe2 className="w-3.5 h-3.5" />;
-    if (iconKey === 'languages') return <Languages className="w-3.5 h-3.5" />;
-    if (iconKey === 'shield') return <ShieldCheck className="w-3.5 h-3.5" />;
-    return <Sparkles className="w-3.5 h-3.5" />;
-  };
-
   return (
     <div className="py-3 sm:py-6 space-y-8 sm:space-y-14">
-      {/* 1. Clean Hero with Slow 45s Outer Orbital Ring & Warm Orange Accents */}
-      <section className="relative overflow-hidden rounded-2xl py-12 sm:py-18 px-3 sm:px-8 text-center">
-        {/* Subtle Corner Ambient Drift Glyphs */}
+      {/* 1. Clean Hero with Bounded Left & Right Side-Zone Floating Indic Script Letters */}
+      <section className="relative overflow-hidden rounded-2xl py-10 sm:py-16 px-3 sm:px-8 text-center">
+        {/* 16 Bounded Floating Indian Script Characters in Safe Left & Right Side Zones (26%..74% center strictly protected) */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden select-none">
-          {CORNER_DRIFT_GLYPHS.map((glyph, idx) => (
+          {SIDE_FLOATING_GLYPHS.map((glyph, idx) => (
             <span
-              key={`${glyph.char}-${idx}`}
+              key={`side-glyph-${idx}`}
               style={{
                 left: `${glyph.leftPct}%`,
                 top: `${glyph.topPct}%`,
-                fontSize: `${glyph.sizePx}px`,
-                transform: 'translate(-50%, -50%)',
-                ['--enter-delay' as string]: glyph.enterDelay
+                transform: 'translate(-50%, -50%)'
               }}
-              className="hidden sm:inline-block absolute font-bold text-[#18181B] dark:text-[#F4F4F5] leading-none indic-glyph-enter"
+              className={`absolute leading-none ${glyph.mobileVisible ? 'inline-block' : 'hidden sm:inline-block'}`}
             >
               <span
                 style={{
+                  ['--float-x' as string]: glyph.floatX,
+                  ['--float-y' as string]: glyph.floatY,
                   ['--float-duration' as string]: glyph.floatDuration,
                   ['--float-delay' as string]: glyph.floatDelay,
-                  ['--float-y' as string]: glyph.floatY
+                  filter: glyph.highlighted ? 'drop-shadow(0 0 12px rgba(249, 115, 22, 0.45))' : undefined
                 }}
-                className="inline-block indic-float-drift"
+                className={`inline-block font-bold indic-gentle-float ${glyph.sizeClass} ${
+                  glyph.highlighted
+                    ? 'text-[#D95D24]/80 dark:text-[#F97316]/85'
+                    : 'text-[#52525B]/25 dark:text-[#E4E4E7]/20'
+                }`}
               >
                 {glyph.char}
               </span>
@@ -251,67 +249,8 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
           ))}
         </div>
 
-        {/* Slow 45s Outer Orbital Ring with Script Characters & Civic Nodes */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none"
-        >
-          <div className="relative w-[330px] h-[330px] sm:w-[500px] sm:h-[500px] md:w-[560px] md:h-[560px] rounded-full border border-dashed border-[#D95D24]/20 dark:border-[#F97316]/20 animate-[spin_45s_linear_infinite]">
-            {ORBITAL_RING_NODES.map((node, idx) => {
-              const rad = (node.angleDeg * Math.PI) / 180;
-              const xPct = 50 + Math.cos(rad) * 50;
-              const yPct = 50 + Math.sin(rad) * 50;
-
-              return (
-                <div
-                  key={`orbit-${idx}`}
-                  style={{
-                    left: `${xPct.toFixed(2)}%`,
-                    top: `${yPct.toFixed(2)}%`
-                  }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2"
-                >
-                  <div className="animate-[spin_45s_linear_infinite_reverse]">
-                    {node.kind === 'script' ? (
-                      <span
-                        style={
-                          node.highlighted
-                            ? { boxShadow: '0 0 18px rgba(217, 93, 36, 0.35)' }
-                            : undefined
-                        }
-                        className={
-                          node.highlighted
-                            ? 'inline-flex items-center justify-center min-w-[30px] sm:min-w-[38px] h-[30px] sm:h-[38px] px-2 rounded-full bg-[#FFF7ED]/95 dark:bg-[#2A1D15]/95 border border-[#D95D24]/40 dark:border-[#F97316]/45 text-xs sm:text-base font-extrabold text-[#D95D24] dark:text-[#F97316]'
-                            : 'inline-flex items-center justify-center text-sm sm:text-xl font-bold text-[#18181B]/20 dark:text-[#F4F4F5]/20'
-                        }
-                      >
-                        {node.char}
-                      </span>
-                    ) : (
-                      <span
-                        style={
-                          node.highlighted
-                            ? { boxShadow: '0 0 18px rgba(217, 93, 36, 0.35)' }
-                            : undefined
-                        }
-                        className={
-                          node.highlighted
-                            ? 'inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FFF7ED]/95 dark:bg-[#2A1D15]/95 border border-[#D95D24]/40 dark:border-[#F97316]/45 text-[#D95D24] dark:text-[#F97316]'
-                            : 'inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#FFFFFF]/80 dark:bg-[#1A1C20]/80 border border-[#E5E2DC] dark:border-[#2A2D34] text-[#71717A] dark:text-[#A1A1AA]'
-                        }
-                      >
-                        {renderOrbitalIcon(node.iconKey)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Unobstructed Center Hero Content */}
-        <div className="relative z-10 max-w-lg sm:max-w-xl mx-auto px-4 py-5 sm:py-6 rounded-2xl bg-[#F8F7F4]/88 dark:bg-[#111215]/88 sm:bg-[#F8F7F4]/70 sm:dark:bg-[#111215]/70">
+        {/* Unobstructed Center Hero Content (Protected 26%..74% Safe Zone) */}
+        <div className="relative z-10 max-w-[80%] sm:max-w-lg md:max-w-xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
           {/* Clean Matte YojanaSetu Emblem */}
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#D95D24] dark:bg-[#E86A33] flex items-center justify-center text-white mx-auto mb-4 sm:mb-5 shadow-xs">
             <svg viewBox="0 0 36 36" fill="none" className="w-8 h-8 sm:w-9 sm:h-9">

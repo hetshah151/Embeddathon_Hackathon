@@ -132,44 +132,26 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   animation-play-state: paused;
 }
 
-/* Reload-triggered staggered entrance + gentle ambient vertical float for Welcome background letters */
-@keyframes indicEntrance {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.94);
-  }
-  to {
-    opacity: 0.14;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-@keyframes floatDrift {
+/* Bounded multi-directional gentle float for Welcome page side-zone Indic script letters */
+@keyframes gentleFloat {
   0%, 100% {
-    transform: translate3d(0, 0px, 0);
+    transform: translate3d(0px, 0px, 0);
   }
-  50% {
-    transform: translate3d(0, var(--float-y, -10px), 0);
+  33% {
+    transform: translate3d(var(--float-x, 8px), var(--float-y, -12px), 0);
+  }
+  66% {
+    transform: translate3d(calc(var(--float-x, 8px) * -0.75), calc(var(--float-y, -12px) * -0.8), 0);
   }
 }
 
-.indic-glyph-enter {
-  opacity: 0;
-  animation: indicEntrance 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--enter-delay, 0s) forwards;
-  will-change: transform, opacity;
-}
-
-.indic-float-drift {
-  animation: floatDrift var(--float-duration, 6.5s) ease-in-out var(--float-delay, 0s) infinite;
+.indic-gentle-float {
+  animation: gentleFloat var(--float-duration, 6.5s) ease-in-out var(--float-delay, 0s) infinite;
   will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .indic-glyph-enter {
-    animation: none !important;
-    opacity: 0.14;
-  }
-  .indic-float-drift,
+  .indic-gentle-float,
   .animate-marquee,
   .animate-pulse-glow,
   .animate-flow-dash {
