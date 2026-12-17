@@ -1,12 +1,21 @@
-import type { Scheme } from '../types/scheme.ts';
-
-export type LocalLangCode = 'hi' | 'gu' | 'ta';
+export type LocalLangCode =
+  | 'hi'
+  | 'gu'
+  | 'ta'
+  | 'mr'
+  | 'bn'
+  | 'te'
+  | 'kn'
+  | 'ml'
+  | 'pa'
+  | 'or'
+  | 'ur'
+  | 'hinglish';
 
 export interface LocalizedSchemeContent {
   title: string;
   target_group: string;
   eligibility_criteria: string[];
-  benefit_summary?: string;
 }
 
 export interface DetectedLocalLanguage {
@@ -15,8 +24,7 @@ export interface DetectedLocalLanguage {
 }
 
 /**
- * Static, zero-LLM local translations for schemes with verified regional summaries.
- * Covers title, target_group, and eligibility_criteria alongside data/schemes.json summaries.
+ * Static, zero-LLM local field translations for flagship schemes alongside data/schemes.json summaries.
  */
 export const SCHEME_LOCALIZED_CONTENT: Record<
   string,
@@ -171,30 +179,17 @@ export function mapDetectedLanguageToCode(
 ): DetectedLocalLanguage | null {
   if (!detectedLanguage) return null;
   const lower = detectedLanguage.toLowerCase();
-  if (lower.startsWith('hindi')) {
-    return { code: 'hi', label: 'हिन्दी' };
-  }
-  if (lower.startsWith('gujarati')) {
-    return { code: 'gu', label: 'ગુજરાતી' };
-  }
-  if (lower.startsWith('tamil')) {
-    return { code: 'ta', label: 'தமிழ்' };
-  }
-  return null;
-}
-
-export function getSchemeLocalLang(
-  scheme: Scheme,
-  detectedLanguage?: string
-): DetectedLocalLanguage | null {
-  const detected = mapDetectedLanguageToCode(detectedLanguage);
-  if (!detected) return null;
-
-  const hasSummary = Boolean(scheme.summaries?.[detected.code]);
-  const hasLocalizedFields = Boolean(SCHEME_LOCALIZED_CONTENT[scheme.id]?.[detected.code]);
-
-  if (hasSummary && hasLocalizedFields) {
-    return detected;
-  }
+  if (lower.startsWith('hindi')) return { code: 'hi', label: 'हिन्दी' };
+  if (lower.startsWith('gujarati')) return { code: 'gu', label: 'ગુજરાતી' };
+  if (lower.startsWith('tamil')) return { code: 'ta', label: 'தமிழ்' };
+  if (lower.startsWith('marathi')) return { code: 'mr', label: 'मराठी' };
+  if (lower.startsWith('bengali')) return { code: 'bn', label: 'বাংলা' };
+  if (lower.startsWith('telugu')) return { code: 'te', label: 'తెలుగు' };
+  if (lower.startsWith('kannada')) return { code: 'kn', label: 'ಕನ್ನಡ' };
+  if (lower.startsWith('malayalam')) return { code: 'ml', label: 'മലയാളം' };
+  if (lower.startsWith('punjabi')) return { code: 'pa', label: 'ਪੰਜਾਬੀ' };
+  if (lower.startsWith('odia')) return { code: 'or', label: 'ଓଡ଼ିଆ' };
+  if (lower.startsWith('urdu')) return { code: 'ur', label: 'اردو' };
+  if (lower.startsWith('hinglish')) return { code: 'hinglish', label: 'Hinglish' };
   return null;
 }

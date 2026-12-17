@@ -18,7 +18,7 @@ import {
 import type { Scheme, SearchResultItem, SimilarSchemesResponse } from '../types/scheme.ts';
 import { extractMatchedConceptTags } from '../utils/conceptTags.ts';
 import {
-  getSchemeLocalLang,
+  mapDetectedLanguageToCode,
   SCHEME_LOCALIZED_CONTENT,
   type LocalLangCode
 } from '../utils/schemeTranslations.ts';
@@ -33,9 +33,11 @@ interface SchemeCardProps {
   onTogglePacket?: (scheme: Scheme) => void;
 }
 
-const CARD_UI_LABELS: Record<
-  'en' | LocalLangCode,
-  { eligible: string; summaryHeading: string; eligibilityHeading: string }
+const CARD_UI_LABELS: Partial<
+  Record<
+    'en' | LocalLangCode,
+    { eligible: string; summaryHeading: string; eligibilityHeading: string }
+  >
 > = {
   en: {
     eligible: 'Eligible:',
@@ -68,7 +70,7 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
   isPacketFull = false,
   onTogglePacket
 }) => {
-  const detectedLangInfo = getSchemeLocalLang(item, detectedLanguage);
+  const detectedLangInfo = mapDetectedLanguageToCode(detectedLanguage);
   const [isExpanded, setIsExpanded] = useState(false);
   const [cardLang, setCardLang] = useState<'en' | LocalLangCode>(
     detectedLangInfo ? detectedLangInfo.code : 'en'
@@ -83,16 +85,23 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
     setCardLang(detectedLangInfo ? detectedLangInfo.code : 'en');
   }, [item.id, detectedLanguage, detectedLangInfo?.code]);
 
-  const activeLocalized =
-    cardLang !== 'en' ? SCHEME_LOCALIZED_CONTENT[item.id]?.[cardLang] : undefined;
-  const activeSummary =
-    cardLang !== 'en' && item.summaries?.[cardLang]
-      ? item.summaries[cardLang]!
-      : item.benefit_summary;
-  const displayTitle = activeLocalized?.title || item.title;
+  const localSummaryText = cardLang !== 'en' ? item.summaries?.[cardLang] : undefined;
+  const hasTranslationForActiveLang = cardLang !== 'en' && Boolean(localSummaryText);
+  const isMissingSelectedTranslation = cardLang !== 'en' && !localSummaryText;
+
+  const activeLocalized = hasTranslationForActiveLang
+    ? SCHEME_LOCALIZED_CONTENT[item.id]?.[cardLang]
+    : undefined;
+  const activeSummary = localSummaryText || item.benefit_summary;
+  const displayTitle = hasTranslationForActiveLang
+    ? activeLocalized?.title ||
+      (cardLang === 'hi' && item.hindi_title ? item.hindi_title : item.title)
+    : item.title;
   const displayTargetGroup = activeLocalized?.target_group || item.target_group;
   const displayEligibility = activeLocalized?.eligibility_criteria || item.eligibility_criteria;
-  const uiLabels = activeLocalized ? CARD_UI_LABELS[cardLang] : CARD_UI_LABELS.en;
+  const uiLabels =
+    (hasTranslationForActiveLang ? CARD_UI_LABELS[cardLang] : undefined) ||
+    CARD_UI_LABELS.en!;
 
   const handleToggleSimilar = async () => {
     const nextOpen = !isSimilarOpen;
@@ -174,7 +183,7 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
           )}
         </div>
 
-        {/* Right Cluster: Optional Language Toggle Pill + Semantic Match Score Pill */}
+        {/* Right Cluster: Language Toggle Pill (on ALL ranked cards for non-English queries) + Match Score */}
         <div className="flex flex-wrap items-center gap-2 ml-auto">
           {detectedLangInfo && (
             <div
@@ -230,16 +239,18 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
           <h2 className="text-base sm:text-xl font-bold text-[#18181B] dark:text-[#F4F4F5] tracking-tight hover:text-[#D95D24] dark:hover:text-[#E86A33] transition-colors leading-snug">
             {displayTitle}
           </h2>
-          {cardLang === 'en' ? (
+          {!hasTranslationForActiveLang ? (
             item.hindi_title && (
               <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] font-['Noto_Sans_Devanagari'] mt-0.5">
                 {item.hindi_title}
               </p>
             )
           ) : (
-            <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mt-0.5">
-              {item.title}
-            </p>
+            displayTitle !== item.title && (
+              <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mt-0.5">
+                {item.title}
+              </p>
+            )
           )}
         </div>
 
@@ -270,8 +281,16 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
         <div className="bg-[#FAF9F6] dark:bg-[#111215] border border-[#EDEAE3] dark:border-[#2A2D34] rounded-xl p-3 sm:p-4 mb-4 text-xs sm:text-sm text-[#27272A] dark:text-[#D4D4D8] leading-relaxed">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#E5E2DC]/60 dark:border-[#2A2D34]">
             <span className="font-bold text-[#18181B] dark:text-[#F4F4F5]">{uiLabels.summaryHeading}</span>
+            {isMissingSelectedTranslation && (
+              <span className="text-[11px] font-medium text-[#71717A] dark:text-[#A1A1AA] italic">
+                Translation coming soon — showing English
+              </span>
+            )}
           </div>
-          <p className="leading-relaxed">
+          <p
+            dir={hasTranslationForActiveLang && cardLang === 'ur' ? 'rtl' : 'ltr'}
+            className="leading-relaxed"
+          >
             {activeSummary}
           </p>
           {item.last_verified && (

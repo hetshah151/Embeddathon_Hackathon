@@ -17,11 +17,12 @@ export interface Scheme {
   indexing_text: string;
   status?: string;
   last_verified?: string;
-  summaries?: {
-    hi?: string;
-    gu?: string;
-    ta?: string;
-  };
+  summaries?: Partial<
+    Record<
+      'hi' | 'gu' | 'ta' | 'mr' | 'bn' | 'te' | 'kn' | 'ml' | 'pa' | 'or' | 'ur' | 'hinglish',
+      string
+    >
+  >;
 }
 
 export interface SearchResultItem extends Scheme {
