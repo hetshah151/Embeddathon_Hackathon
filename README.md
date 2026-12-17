@@ -1,50 +1,34 @@
-# YojanaSetu (योजनासेतु) — Multilingual Indian Welfare Bridge
+# YojanaSetu (योजनासेतु) — Multilingual Indian Citizen Scheme & Welfare Finder
 
-**Team : Prompt Pirates** • Built for **BharatGen Embeddathon 2026** • Techfest, IIT Bombay
+**Team : Prompt Pirates** • **Built for BharatGen Embeddathon 2026** (Techfest, IIT Bombay) • Powered Solely by **BharatGen `param2-embedding`**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-D95D24?style=for-the-badge&logo=vercel&logoColor=white)](https://embeddathon-bharatgen.vercel.app/)
-[![Model](https://img.shields.io/badge/AI%20Model-BharatGen%20Param%202%20Embedding-2563EB?style=for-the-badge)](https://bharatgen.com)
-[![Zero LLM](https://img.shields.io/badge/Architecture-100%25%20Zero%20LLM-16A34A?style=for-the-badge)](#strict-model-compliance--zero-llm-declaration)
-[![Schemes](https://img.shields.io/badge/Verified%20Schemes-35%20Indexed-0F172A?style=for-the-badge)](#)
+[![Model](https://img.shields.io/badge/AI%20Model-BharatGen%20param2--embedding-2563EB?style=for-the-badge)](https://api-3cf4b59f.bharatgen.com/v1/embeddings)
+[![Zero LLM](https://img.shields.io/badge/Architecture-100%25%20Zero%20LLM-16A34A?style=for-the-badge)](#model-compliance--zero-llm-declaration)
+[![Precision@1](https://img.shields.io/badge/Precision%401-96.0%25-15803D?style=for-the-badge)](#5-cross-lingual-benchmark-results)
+[![Precision@3](https://img.shields.io/badge/Precision%403-100.0%25-15803D?style=for-the-badge)](#5-cross-lingual-benchmark-results)
+[![MRR](https://img.shields.io/badge/MRR-0.98-15803D?style=for-the-badge)](#5-cross-lingual-benchmark-results)
+[![Languages](https://img.shields.io/badge/Text%20Retrieval-11%20Indic%20%2B%20Hinglish-D95D24?style=for-the-badge)](#4-multilingual-coverage--scripts)
 
 > **Live Deployment:** https://embeddathon-bharatgen.vercel.app/
-
-## Strict Model Compliance & Zero-LLM Declaration
-
-* **Single AI Model Guarantee:** `param2-embedding` (`2048-D` dense vectors via `https://api-3cf4b59f.bharatgen.com/v1/embeddings`) is the **only** AI/ML model integrated into this application.
-* **Zero LLMs, Translation APIs, or Rerankers:** Zero calls to Gemini, OpenAI, Claude, Llama, or any generative text model. All scheme summaries, eligibility cards, and **Sahayak Chat** replies are deterministically assembled in TypeScript from verified JSON records (`data/schemes.json`).
-* **Optional Client-Side Browser Voice Input (`Web Speech API`):** The optional microphone button uses the browser's built-in `window.SpeechRecognition` interface purely as a client-side accessibility input (supported on **Google Chrome / Edge**; falls back gracefully to text input on browsers without Web Speech support). Zero third-party speech SDKs, audio uploads, or backend speech endpoints exist in this codebase—only plain text strings are ever sent to `param2-embedding`.
-* **Vercel Build & Install Note:** If deploying on Vercel, use `npm install --legacy-peer-deps` as the Install Command and set `PARAM2_API_KEY` in Environment Variables.
-* **Cache & Credential Hygiene:** `data/embeddings_cache.json` and `data/query_cache.json` store genuine `2048-D` Param 2 vectors (never mixed with synthetic fallbacks), and `PARAM2_API_KEY` is strictly isolated on the server side.
-
----
-
-# YojanaSetu (योजनासेतु)
-### Multilingual Indian Citizen Scheme & Welfare Finder
-**Team : Prompt Pirates • Built for BharatGen Embeddathon 2026 • Techfest, IIT Bombay • Powered Solely by BharatGen's Param 2 Embedding**
-
-[![BharatGen Param 2](https://img.shields.io/badge/Param%202-2048d%20Embedding-D95D24.svg)](https://api-3cf4b59f.bharatgen.com/v1/embeddings)
-[![Zero-LLM Architecture](https://img.shields.io/badge/Architecture-100%25%20Zero--LLM-15803D.svg)](#2-model-compliance-audit-ledger)
-[![Benchmark Precision@1](https://img.shields.io/badge/Precision%401-96%25-15803D.svg)](#5-cross-lingual-benchmark-results)
-[![Benchmark Precision@3](https://img.shields.io/badge/Precision%403-100%25-15803D.svg)](#5-cross-lingual-benchmark-results)
-[![MRR](https://img.shields.io/badge/MRR-0.98-15803D.svg)](#5-cross-lingual-benchmark-results)
-[![Languages](https://img.shields.io/badge/Languages-12%20Indian%20Scripts-D95D24.svg)](#4-multilingual-coverage--scripts)
 
 ---
 
 ## Model Compliance & Zero-LLM Declaration
 
-> **Strict Single-Model Guarantee**
-> - **Sole AI/ML Model:** BharatGen's **`param2-embedding`** (`https://api-3cf4b59f.bharatgen.com/v1/embeddings`, **`2048-D` vectors**) is the **only** AI/ML model used anywhere in this project.
-> - **Zero LLMs & Zero External AI APIs:** **Zero LLMs** (no Gemini, OpenAI, Claude, or generative text models), **zero external translation APIs**, **zero speech-to-text APIs**, and **zero external rerankers** exist anywhere in the codebase.
-> - **100% Deterministic Processing:** All scheme explanations, filters, concept tags, and benchmark scores (`Precision@1`, `Precision@3`, `MRR`) are produced deterministically in TypeScript from verified JSON records (`data/schemes.json`) and mathematical cosine similarity over `param2-embedding` vectors.
+* **Single AI Model Guarantee:** BharatGen's **`param2-embedding`** (`2048-D` dense vectors via `https://api-3cf4b59f.bharatgen.com/v1/embeddings`) is the **only** AI/ML model integrated into this application.
+* **Zero LLMs, Translation APIs, or Rerankers:** Zero calls to Gemini, OpenAI, Claude, Llama, or any generative text model, external translation service, or neural reranker. All scheme summaries, concept tags, eligibility cards, benchmark metrics (`Precision@1`, `Precision@3`, `MRR`), and **Sahayak Chat** replies are deterministically assembled in TypeScript from verified JSON records (`data/schemes.json`) and cosine similarity math.
+* **Optional Client-Side Voice Input (`Web Speech API`):** The optional microphone button uses the **browser's built-in Web Speech API** (`window.SpeechRecognition` / `webkitSpeechRecognition`) purely for client-side dictation—zero downloadable AI model weights, audio uploads, backend speech endpoints, or external speech API keys are bundled. Supported voice recognition languages depend entirely on the user's browser; only plain text queries are ever sent to `param2-embedding`.
+* **Cache & Credential Hygiene:** `data/embeddings_cache.json` and `data/query_cache.json` store genuine `2048-D` `param2-embedding` vectors only (zero synthetic fallback vectors), and `PARAM2_API_KEY` stays strictly on the server side.
 
 ### Model Calls Made
 
-| Endpoint | Model | Purpose |
-| :--- | :--- | :--- |
-| `POST /v1/embeddings` | `param2-embedding` | Live citizen query vectorization (`2048-D`) |
-| `POST /v1/embeddings` | `param2-embedding` | Offline indexing of 35 welfare scheme records (`data/embeddings_cache.json`) |
+| Endpoint | Model | Purpose | Execution / Reproduction |
+| :--- | :--- | :--- | :--- |
+| `POST /v1/embeddings` | `param2-embedding` | Live citizen query vectorization (`2048-D`) | Triggered per uncached search on `POST /api/search` |
+| `POST /v1/embeddings` | `param2-embedding` | Offline scheme indexing of 35 welfare schemes (`data/embeddings_cache.json`) | Runs via `POST /api/reindex` when `PARAM2_API_KEY` is configured |
+| `POST /v1/embeddings` | `param2-embedding` | Persistent query vector caching (`data/query_cache.json`) | Automatically caches live `param2-embedding` responses for offline resilience |
+| `POST /v1/embeddings` | `param2-embedding` | Cross-lingual 25-query benchmark execution (`evaluation/results.md`) | Reproduce via UI **Audit & Benchmark** tab or `curl -s -X POST http://localhost:3000/api/benchmark/run` *(no separate npm script in `package.json`)* |
 
 ---
 
@@ -54,39 +38,37 @@ Over **800 million citizens** across India are eligible for central and state go
 
 A street vendor in Surat searching in Gujarati, a farmer in Sangli typing in Marathi, an artisan in Sambalpur searching in Odia, or a college student in Madurai asking in Tamil cannot find these life-changing benefits through conventional keyword search because their everyday queries share **zero lexical tokens** with official English policy records.
 
-**YojanaSetu** ("Bridge to Schemes") dissolves this linguistic exclusion divide. It enables citizens, Common Service Center (CSC) Village Level Entrepreneurs (VLEs), Self-Help Group (SHG) Didis, and Panchayat Sahayaks to describe real-world citizen needs, symptoms, or struggles in any Indian language or dialect—and maps them directly to 35 official Government of India welfare schemes using dense 2048-dimensional semantic vector embeddings.
+**YojanaSetu** ("Bridge to Schemes") dissolves this linguistic exclusion divide. It enables citizens, Common Service Center (CSC) Village Level Entrepreneurs (VLEs), Self-Help Group (SHG) Didis, and Panchayat Sahayaks to describe real-world citizen needs, symptoms, or struggles in everyday regional language—and maps them directly to 35 official Government of India welfare schemes using dense 2048-dimensional `param2-embedding` vectors.
 
 ### Real-World Citizen Scenarios Handled
 * **Small & Marginal Farmers:** A farmer typing `"ખેતીમાં ડ્રિપ અને ફુવારા સિંચાઈ માટે સરકારી સબસિડી"` (Gujarati) or `"କ୍ଷୁଦ୍ର ଚାଷୀମାନଙ୍କୁ ବିହନ ଓ ସାର କିଣିବା ପାଇଁ ବାର୍ଷିକ ୬୦୦୦ ଟଙ୍କା"` (Odia) is immediately matched to **PM Krishi Sinchayee Yojana (55% Micro-Irrigation)** and **PM-KISAN (₹6,000 Annual Direct Income Support)**.
-* **Micro-Enterprises & Street Vendors:** A roadside vendor searching `"ரோడ్డు పక్కన తోపుడు బండి పెట్టుకునే చిరు వ్యాపారులకు వర్కింగ్ క్యాపిటల్ లోન"` (Telugu) is matched directly to **PM SVANidhi** (₹10,000–₹50,000 working capital with 7% interest subsidy).
-* **Catastrophic Medical Emergencies:** A family needing urgent surgery and asking `"ஏழை குடும்பத்திற்கு அரசு மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை"` (Tamil) retrieves **Ayushman Bharat (AB-PMJAY)** with 72.7% semantic alignment.
-* **Girl Child Empowerment & Housing:** Rural parents seeking higher education savings for their daughters (`"meri beti ki higher education aur shaadi ke liye saving scheme"`) instantly surface **Sukanya Samriddhi Yojana (~8.2% p.a., subject to quarterly revision; EEE Tax Exemption)**.
+* **Micro-Enterprises & Street Vendors:** A roadside vendor searching `"రోడ్డు పక్కన తోపుడు బండి పెట్టుకునే చిరు వ్యాపారులకు వర్కింగ్ క్యాపిటల్ లోన్"` (Telugu) is matched directly to **PM SVANidhi** (₹10,000–₹50,000 working capital with 7% interest subsidy).
+* **Catastrophic Medical Emergencies:** A family needing urgent surgery and asking `"ஏழை குடும்பத்திற்கு அரசு மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை"` (Tamil) retrieves **Ayushman Bharat (AB-PMJAY)** cleanly across scripts.
+* **Girl Child Empowerment & Housing:** Parents seeking higher education savings for their daughters (`"meri beti ki higher education aur shaadi ke liye saving scheme"`) surface **Sukanya Samriddhi Yojana (~8.2% p.a., subject to quarterly revision; EEE Tax Exemption)**.
 
 ---
 
 ## 2. Model Compliance Audit Ledger
 
 > ### 🛡️ STRICT ZERO-LLM ARCHITECTURE
-> **BharatGen's Param 2 Embedding is the SOLE AI model in this entire application.**
+> **BharatGen's `param2-embedding` is the SOLE AI model in this entire application.**
 > - **Zero `@google/genai` or `@google/generative-ai` SDK calls.**
 > - **Zero OpenAI, Claude, Gemini, or third-party Large Language Models (LLMs).**
 > - **Zero generative text generation or synthetic policy hallucination.**
 > - **Zero external re-rankers, cross-encoders, or cloud translation APIs.**
 > - **Pure mathematical Cosine Similarity: `(Q · D) / (||Q|| × ||D||)` over 2048-dimensional float vectors.**
 
-### Complete Code File Citation Ledger
+### Complete Code File Audit Ledger
 
-| File Path | Code Line(s) | Operation / Functionality | Compliance Verification |
-| :--- | :--- | :--- | :--- |
-| **`server/param2Service.ts`** | Lines 314–317 | Configures `PARAM2_ENDPOINT_URL = "https://api-3cf4b59f.bharatgen.com/v1/embeddings"` and `PARAM2_MODEL_NAME = "param2-embedding"` | Exact competition endpoint |
-| **`server/param2Service.ts`** | Lines 771–787 | Executes `fetch(this.endpointUrl, { method: 'POST', headers: { Authorization: 'Bearer ...' }, body: JSON.stringify({ model, input }) })` | Strict embedding call only |
-| **`server/param2Service.ts`** | Lines 84–97 | Computes vector cosine similarity: `sum(A[i]*B[i]) / (sqrt(sum(A[i]^2)) * sqrt(sum(B[i]^2)))` | Deterministic linear algebra |
-| **`server/param2Service.ts`** | Lines 323–370 | Loads and persists live 2048d query vectors into `data/query_cache.json` for post-6:00 PM API key resilience | 0ms local vector lookup |
-| **`server/param2Service.ts`** | Lines 905–935 | Evaluates 35 policy vectors and enforces `< 0.42` confidence guardrail threshold | Prevents false policy matches |
-| **`server/benchmarkSuite.ts`** | Lines 4–205 | 25 authentic citizen test cases spanning 12 Indian languages | Official ground-truth evaluation |
-| **`server/benchmarkSuite.ts`** | Lines 207–275 | Automated evaluation runner computing Precision@1, Precision@3, and MRR | Transparent audit ledger |
-| **`server.ts`** | Lines 40–165 | Express API routing (`/api/search`, `/api/schemes`, `/api/model-status`, `/api/schemes/clusters`) | Server-side bearer key security (0% client exposure) |
-| **`src/utils/conceptTags.ts`** | Lines 10–235 | Deterministic rule-based concept tag extractor (e.g. `Direct Income Support`, `Zero Collateral`, `₹5 Lakh Cashless Cover`) | Zero-LLM deterministic extraction |
+| File Path | Operation / Functionality | Compliance Verification |
+| :--- | :--- | :--- |
+| **`server/param2Service.ts`** | Configures `https://api-3cf4b59f.bharatgen.com/v1/embeddings` with model `"param2-embedding"` and `fetch(...)` POST embedding requests | Strict embedding call only |
+| **`server/param2Service.ts`** | Computes vector cosine similarity: `sum(A[i]*B[i]) / (sqrt(sum(A[i]^2)) * sqrt(sum(B[i]^2)))` | Deterministic linear algebra |
+| **`server/param2Service.ts`** | Loads and persists live 2048d vectors in `data/embeddings_cache.json` & `data/query_cache.json` for post-deadline resilience | Real `param2-embedding` vectors only |
+| **`server/param2Service.ts`** | Evaluates 35 policy vectors and enforces `< 0.42` confidence guardrail threshold | Prevents false policy matches |
+| **`server/benchmarkSuite.ts`** | Runs 25 citizen test queries spanning **11 Indian languages + Romanized Hinglish** and computes `Precision@1`, `Precision@3`, and `MRR` | Official ground-truth evaluation |
+| **`server.ts`** | Express API routing (`/api/search`, `/api/schemes`, `/api/model-status`, `/api/benchmark/run`, `/api/schemes/clusters`) | Server-side bearer key isolation |
+| **`src/utils/conceptTags.ts`** | Deterministic rule-based concept tag extractor (e.g. `Direct Income Support`, `Zero Collateral`, `₹5 Lakh Cashless Cover`) | Zero-LLM deterministic extraction |
 
 ---
 
@@ -96,9 +78,9 @@ The end-to-end query resolution pipeline operates with zero generative overhead:
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│  1. CITIZEN INPUT (Text or Browser-Native Web Speech API)                              │
-│  Native Indic Query: "મને નાનો ધંધો શરૂ કરવા માટે લોન જોઈએ છે" (Gujarati)              │
-│  (Supports Hindi, Gujarati, Marathi, Tamil, Telugu, Bengali, Kannada, Malayalam, etc.) │
+│  1. CITIZEN INPUT (Text across 11 Indian languages + Hinglish, or Browser Web Speech) │
+│  Native Indic Query: "મારે નાની દુકાન કે વેપાર શરૂ કરવા લોન જોઈએ છે" (Gujarati)         │
+│  (Voice input uses the browser's built-in Web Speech API; language support varies)     │
 └──────────────────────────────────────────┬─────────────────────────────────────────────┘
                                            │
                                            ▼
@@ -107,7 +89,8 @@ The end-to-end query resolution pipeline operates with zero generative overhead:
 │  Endpoint: POST https://api-3cf4b59f.bharatgen.com/v1/embeddings                       │
 │  Payload:  { "model": "param2-embedding", "input": queryText }                         │
 │  Output:   Dense Vector Q ∈ ℝ²⁰⁴⁸ (2048-dimensional Float64)                           │
-│  Resilience: If HTTP 401/403/429 occurs, seamless fallback to data/query_cache.json    │
+│  Resilience: On 401/403/429/offline, checks data/query_cache.json; if uncached,        │
+│              shows honest offline notice without synthesizing fake vectors              │
 └──────────────────────────────────────────┬─────────────────────────────────────────────┘
                                            │
                                            ▼
@@ -122,7 +105,7 @@ The end-to-end query resolution pipeline operates with zero generative overhead:
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │  4. CONFIDENCE GUARDRAIL (< 42% Threshold Detection)                                  │
 │  • If Top Cosine Score < 0.42 (e.g., "pizza recipe" = 36.9%):                          │
-│    Surfaces Civic Notice Card + 3 One-Tap Authentic Citizen Prompts                    │
+│    Surfaces Civic Notice Card + Category Reset / 3 One-Tap Citizen Guidance Prompts    │
 │  • If Top Cosine Score ≥ 0.42: Ranks Top 5 Verified Policies with Match %              │
 └──────────────────────────────────────────┬─────────────────────────────────────────────┘
                                            │
@@ -140,43 +123,45 @@ The end-to-end query resolution pipeline operates with zero generative overhead:
 
 ## 4. Multilingual Coverage & Scripts
 
-YojanaSetu natively understands 12 Indian languages across distinct scripts with zero translation pre-processing:
+**Text retrieval** in YojanaSetu is tested across **11 Indian languages + Romanized Hinglish** spanning distinct scripts with zero translation pre-processing *(while optional browser microphone voice input depends on the user's browser Web Speech API support)*:
 
 | # | Language | Native Script | Sample Citizen Query | Target Policy |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | **Hindi** | Devanagari (`हिंदी`) | `मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद चाहिए` | PM-KISAN |
-| 2 | **Gujarati** | Gujarati (`ગુજરાતી`) | `મારે નાની દુકાન કે વેપાર શરૂ કરવા વગર ગેરંટી લોન જોઈએ છે` | PM Mudra Yojana |
-| 3 | **Tamil** | Tamil (`தமிழ்`) | `ஏழை குடும்பத்திற்கு அரசு மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை` | Ayushman Bharat PM-JAY |
-| 4 | **Marathi** | Marathi Devanagari (`मराठी`) | `घराच्या छतावर सोलर पॅनेल बसवून दरमहा 300 युनिट मोफत वीज` | PM Surya Ghar Muft Bijli |
-| 5 | **Telugu** | Telugu (`తెలుగు`) | `రోడ్డు పక్కన తోపుడు బండి పెట్టుకునే చిరు వ్యాపారులకు వర్కింగ్ క్యాపిటల్ లోన్` | PM SVANidhi |
+| 1 | **Hindi** | Devanagari (`हिंदी`) | `मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद और सालाना सहायता चाहिए` | PM-KISAN / PMFBY |
+| 2 | **Gujarati** | Gujarati (`ગુજરાતી`) | `મારે નાની દુકાન કે વેપાર શરૂ કરવા માટે વગર ગેરંટી 10 લાખ સુધીની મુદ્રા લોન જોઈએ છે` | PM Mudra Yojana |
+| 3 | **Tamil** | Tamil (`தமிழ்`) | `ஏழை குடும்பத்திற்கு அரசு மற்றும் தனியார் மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை` | Ayushman Bharat PM-JAY |
+| 4 | **Marathi** | Marathi Devanagari (`मराठी`) | `घराच्या छतावर सोलर पॅनेल बसवून दरमहा 300 युनिट मोफत वीज मिळवण्यासाठी सरकारी अनुदान` | PM Surya Ghar Muft Bijli |
+| 5 | **Telugu** | Telugu (`తెలుగు`) | `రోడ్డు పక్కన తోపుడు బండి పెట్టుకునే చిరు వ్యాపారులకు వడ్డీ రాయితీతో వర్కింగ్ క్యాపిటల్ లోన్` | PM SVANidhi |
 | 6 | **Bengali** | Eastern Nagari (`বাংলা`) | `কলেজে পড়াশোনা করা ছাত্রছাত্রীদের জন্য সরকারি স্কলারশিপ ও টিউশন ফি মকুব` | PM-USP Scholarship |
-| 7 | **Kannada** | Kannada (`ಕನ್ನಡ`) | `ಗ್ರಾಮೀಣ ಭಾಗದ ವಸತಿರಹಿತ ಬಡ ಕುಟುಂಬಗಳಿಗೆ ಪಕ್ಕಾ ಮನೆ ನಿರ್ಮಿಸಲು ಸರಕಾರಿ ಧನಸಹಾಯ` | PMAY-Gramin |
-| 8 | **Malayalam** | Malayalam (`മലയാളം`) | `പരമ്പരാഗത ആശാരിമാർക്കും കമ്മാരന്മാർക്കും 15000 രൂപയുടെ ടൂൾകിറ്റും കുറഞ്ഞ പലിશ വായ്പയും` | PM Vishwakarma |
-| 9 | **Punjabi** | Gurmukhi (`ਪੰਜਾਬੀ`) | `ਕਿਸਾਨਾਂ ਲਈ ਹੜ੍ਹ ਜਾਂ ਸੋਕੇ ਨਾਲ ਫਸਲ ਖਰਾਬ ਹੋਣ ਤੇ ਬੀਮਾ ਮੁਆਵਜ਼ਾ` | PM Fasal Bima Yojana |
+| 7 | **Kannada** | Kannada (`ಕನ್ನಡ`) | `ಗ್ರಾಮೀಣ ಭಾಗದ ವಸತಿರಹಿತ ಬಡ ಕುಟುಂಬಗಳಿಗೆ ಪಕ್ಕಾ ಮನೆ ನಿರ್ಮಿಸಲು ನೇರ ಸರಕಾರಿ ಧನಸಹಾಯ` | PMAY-Gramin |
+| 8 | **Malayalam** | Malayalam (`മലയാളം`) | `പരമ്പരാഗത ആശാരിമാർക്കും കമ്മാരന്മാർക്കും 15000 രൂപയുടെ ടൂൾകിറ്റും കുറഞ്ഞ പലിശ വായ്പയും` | PM Vishwakarma |
+| 9 | **Punjabi** | Gurmukhi (`ਪੰਜਾਬੀ`) | `ਕਿਸਾਨਾਂ ਲਈ ਹੜ੍ਹ, ਸੋਕਾ ਜਾਂ ਬੇਮੌਸਮੀ ਮੀਂਹ ਨਾਲ ਫਸਲ ਖਰਾਬ ਹੋਣ ਤੇ ਬੀਮਾ ਮੁਆਵਜ਼ਾ` | PM Fasal Bima Yojana |
 | 10 | **Odia** | Odia (`ଓଡ଼ିଆ`) | `କ୍ଷୁଦ୍ର ଚାଷୀମାନଙ୍କୁ ବିହନ ଓ ସାର କିଣିବା ପାଇଁ ବାର୍ଷିକ ୬୦୦୦ ଟଙ୍କା ଆର୍ଥିକ ସହାୟତା` | PM-KISAN |
-| 11 | **Urdu** | Perso-Arabic (`اردو`) | `غریب خواتین کے لیے دھوئیں سے نجات اور مفت گیس چولہا اور ایل پی جی سلنڈر کنکशन` | PM Ujjwala Yojana |
-| 12 | **Hinglish** | Roman Transliteration | `meri beti ki higher education aur shaadi ke liye saving scheme with high interest` | Sukanya Samriddhi Yojana |
+| 11 | **Urdu** | Perso-Arabic (`اردو`) | `غریب خواتین کے لیے دھوئیں سے نجات اور مفت گیس چولہا اور ایل پی جی سلنڈر کنکشن` | PM Ujjwala Yojana |
+| 12 | **Hinglish** | Roman Transliteration | `meri beti ki higher education aur shaadi ke liye government small saving scheme with high interest` | Sukanya Samriddhi Yojana |
+
+> *Note: Semantic search is tested across all 11 Indian languages + Romanized Hinglish above. The per-card EN | Regional static summary toggle currently includes native-script text for **Hindi (hi), Gujarati (gu), and Tamil (ta)** on flagship schemes, with other languages safely displaying official English.*
 
 ---
 
 ## 5. Cross-Lingual Benchmark Results
 
-The built-in evaluation harness tests **25 diverse citizen queries** spanning all 12 languages against official ground-truth policy documents.
+The built-in evaluation harness tests **25 diverse citizen queries** spanning **11 Indian languages + Romanized Hinglish** against official ground-truth policy documents (`evaluation/test_queries.json`).
 
 ### Summary Metrics
 
 | Metric | Score | Benchmark Target | Description |
 | :--- | :---: | :---: | :--- |
 | **Total Test Queries** | **25** | 20+ | Covering agriculture, business, healthcare, women, housing, education & pensions |
-| **Precision @ 1** | **96.0%** | > 85% | Exact intended policy retrieved at Rank #1 |
-| **Precision @ 3** | **100.0%** | > 95% | Intended policy present in Top 3 retrieved results |
+| **Precision @ 1** | **96.0%** | > 85% | Exact intended policy retrieved at Rank #1 (`24/25`) |
+| **Precision @ 3** | **100.0%** | > 95% | Intended policy present in Top 3 retrieved results (`25/25`) |
 | **Mean Reciprocal Rank (MRR)** | **0.98** | > 0.90 | High-confidence top ranking quality |
-| **Average Query Latency** | **~2,170 ms** | < 3,000 ms | Live Param 2 vectorization + 5ms cosine comparison |
+| **Average Query Latency** | **~2,170 ms** | < 3,000 ms | Live `param2-embedding` vectorization + ~5ms cosine comparison |
 
 ### Detailed 25-Query Cross-Lingual Retrieval Ledger *(Aligned with `evaluation/results.md`)*
 
 | # | Language | Citizen Query | Expected Scheme | Top Retrieved Scheme | Cosine Score | Rank | Hit Status |
-| :-: | :--- | :--- | :--- | :--- | :-: | :-: | :-: |
+| :-: | :--- | :--- | :--- | :--- | :---: | :-: | :-: |
 | 1 | Hindi | `मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद और सालाना सहायता चाहिए` | PM-KISAN | PM Fasal Bima Yojana *(PM-KISAN @ #2)* | 61.1% | #2 | **P@3 HIT** |
 | 2 | Gujarati | `મારે નાની દુકાન કે વેપાર શરૂ કરવા માટે વગર ગેરંટી 10 લાખ સુધીની મુદ્રા લોન જોઈએ છે` | PM Mudra Yojana (PMMY) | PM Mudra Yojana (PMMY) | 69.7% | #1 | **P@1 HIT** |
 | 3 | Tamil | `ஏழை குடும்பத்திற்கு அரசு மற்றும் தனியார் மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை` | Ayushman Bharat - PM-JAY | Ayushman Bharat - PM-JAY | 71.8% | #1 | **P@1 HIT** |
@@ -207,25 +192,25 @@ The built-in evaluation harness tests **25 diverse citizen queries** spanning al
 
 ## 6. Post-Deadline Resilience (`data/query_cache.json`)
 
-To ensure judges can thoroughly evaluate YojanaSetu **even after the 6:00 PM IST competition API key window closes**:
-1. Every live query vector returned by Param 2 is automatically written to `data/query_cache.json` alongside `data/embeddings_cache.json` (35 pre-indexed scheme vectors).
-2. If `https://api-3cf4b59f.bharatgen.com/v1/embeddings` returns a `401 Unauthorized`, `403 Forbidden`, or `429 Too Many Requests` error, the backend seamlessly matches the user query against the genuine pre-computed 2048d Param 2 vector.
-3. The UI explicitly flags this with the status badge:
+To ensure judges can thoroughly evaluate YojanaSetu **even after the competition API key window closes**:
+1. Every live query vector returned by `param2-embedding` is automatically written to `data/query_cache.json` alongside `data/embeddings_cache.json` (35 pre-indexed scheme vectors).
+2. If `https://api-3cf4b59f.bharatgen.com/v1/embeddings` returns a `401 Unauthorized`, `403 Forbidden`, or `429 Too Many Requests` error, or when no live `PARAM2_API_KEY` is configured, the backend matches the user query against its genuine pre-computed 2048d `param2-embedding` vector in `data/query_cache.json`.
+3. The UI explicitly flags cached live lookups with the status badge:
    `"Cached Live Param 2 Vector (2048d)"`
-4. Queries not found in the live cache fall back to the synchronized 2048-dimensional Indic Semantic Engine, ensuring zero crashes and zero vector dimension mismatches.
+4. Queries not found in the live cache return an honest UI notice: 'Live Param 2 API unavailable — try one of the pre-cached example queries below.' Zero synthetic vectors or fake scores are ever generated.
 
 ---
 
 ## 7. Additional Competition Features
 
 * **Confidence Guardrail (< 42% Threshold):**
-  If a user submits an out-of-domain query (e.g. `"pizza recipe with extra cheese"` yielding 36.9% similarity), the app does not return mismatched welfare schemes. Instead, it renders an educational civic card with 3 one-tap citizen guidance prompts.
-* **Browser-Native Web Speech API Microphone:**
-  A mobile-optimized speech button using browser-native `SpeechRecognition` (zero external speech APIs or audio LLMs) with language selector (`हिन्दी`, `ગુજરાતી`, `मराठी`, `தமிழ்`, `తెలుగు`, `বাংলা`, `English`).
+  If a user submits an out-of-domain query (e.g. `"pizza recipe with extra cheese"` scoring `~36.9%`), the app does not return mismatched welfare schemes. Instead, it renders an educational civic notice card with 3 one-tap citizen guidance prompts (and an inline category reset button when a non-`"All"` category filter is active).
+* **Optional Browser-Native Web Speech API Microphone:**
+  A client-side microphone button powered by the browser's built-in Web Speech API (`SpeechRecognition` / `webkitSpeechRecognition`)—zero downloadable AI model weights, audio uploads, or external speech APIs; supported dictation languages depend on the user's browser (Chrome/Edge recommended, with clean text fallback elsewhere).
 * **Instant Vector-to-Vector "Similar Schemes":**
-  Every scheme card features a **"Similar Schemes"** button computing pairwise cosine similarity across cached 2048d vectors in 0ms without hitting the network.
+  Every scheme card features a **"Similar Schemes"** button computing pairwise cosine similarity across cached 2048d `param2-embedding` vectors in ~0ms without hitting the network.
 * **Citizen Benefit Packet Multi-Scheme Bundler:**
-  Citizens can tap **"+ Add to Packet"** to bundle up to 3 complementary schemes. A docked drawer combines financial benefits, deduplicates overlapping documents (e.g. merges duplicate Aadhaar, Bank Passbook, and Income Certificate requirements), and generates a one-click WhatsApp guide.
+  Citizens can tap **"+ Add to Packet"** to bundle up to 3 complementary schemes. A docked drawer combines financial benefits, deduplicates overlapping documents (e.g. merges duplicate Aadhaar, Bank Passbook, and Income Certificate requirements), and generates a one-click WhatsApp citizen guide.
 * **Semantic Scheme Clustering & Overlap Map:**
   Computes a 35×35 cosine similarity matrix (595 comparisons) to cluster schemes into 6 functional pillars and pinpoint closest overlapping counterparts.
 
@@ -234,14 +219,14 @@ To ensure judges can thoroughly evaluate YojanaSetu **even after the 6:00 PM IST
 ## 8. Local Setup & Deployment
 
 ### Prerequisites
-* Node.js v18+ or v20+
+* Node.js v20+ (Node.js v22 recommended; production starts via `npm start`)
 * npm
 
 ### Installation
 ```bash
 # 1. Clone the repository
-git clone https://github.com/hetshah151/embeddathon.git
-cd embeddathon
+git clone https://github.com/hetshah151/Embeddathon_Hackathon.git
+cd Embeddathon_Hackathon
 
 # 2. Install dependencies
 npm install
@@ -252,42 +237,49 @@ cp .env.example .env
 
 ### Environment Configuration (`.env`)
 ```env
-# Required for live Param 2 Embedding API calls
+# Optional locally for live queries (offline evaluation works via data/query_cache.json)
 PARAM2_API_KEY="your-bharatgen-api-key-here"
 
-# Exact Live BharatGen Endpoint
+# Exact Live BharatGen Embedding Endpoint
+PARAM2_API_URL="https://api-3cf4b59f.bharatgen.com/v1/embeddings"
 PARAM2_ENDPOINT_URL="https://api-3cf4b59f.bharatgen.com/v1/embeddings"
 
 # Model identifier
 PARAM2_MODEL_NAME="param2-embedding"
-
-# Dev Server Port
-PORT=3000
 ```
 
-### Running Locally
+> **Server Port Note:** `server.ts` binds to a fixed port **`3000`** (`0.0.0.0:3000`) and does **not** read `process.env.PORT`.
+
+### Running Locally & Reproducing Benchmarks
 ```bash
-# Start development server
+# Start development server (runs `tsx server.ts`)
 npm run dev
 
 # Open in browser
 http://localhost:3000
+
+# Reproduce the 25-query cross-lingual benchmark (once server is running)
+curl -s -X POST http://localhost:3000/api/benchmark/run
 ```
 
-### Vercel / Cloud Run Deployment
-To deploy to Vercel or Google Cloud Run:
-1. Set the root directory and build command to `npm run build`.
-2. Add the environment variables:
-   - `PARAM2_API_KEY`: Your BharatGen API key.
-   - `PARAM2_ENDPOINT_URL`: `https://api-3cf4b59f.bharatgen.com/v1/embeddings`
-   - `PARAM2_MODEL_NAME`: `param2-embedding`
-3. The server starts via `node server.ts` or static Vite build.
+### Production Build & Deployment
+```bash
+# 1. Build Vite frontend bundle (`vite build`)
+npm run build
+
+# 2. Start production server (`npm start` per package.json)
+NODE_ENV=production npm start
+# Or directly via tsx:
+NODE_ENV=production npx tsx server.ts
+```
+
+For Vercel serverless deployments, configure `PARAM2_API_KEY` in Environment Variables (use `npm install --legacy-peer-deps` if needed) with Build Command `npm run build`.
 
 ---
 
 ## 9. Credits & Competition Submission
 
-* **Team:** Team : Prompt Pirates • Built for BharatGen Embeddathon 2026
-* **Event:** BharatGen Embeddathon 2026 • Techfest, IIT Bombay
-* **Primary AI Engine:** BharatGen Param 2 Embedding (`param2-embedding`, 2048d)
-* **Submission Scope:** Built for BharatGen Embeddathon 2026
+* **Team:** Team : Prompt Pirates
+* **Submission:** Built for BharatGen Embeddathon 2026 (Techfest, IIT Bombay)
+* **Sole Embedding Engine:** BharatGen Param 2 (`param2-embedding`, 2048d)
+* **Official Welfare Data Attribution:** Curated from public Government of India scheme portals (`pmkisan.gov.in`, `mudra.org.in`, `pmjay.gov.in`, `pmayg.nic.in`, `pmsuryaghar.gov.in`, `scholarships.gov.in`, `myscheme.gov.in`).
