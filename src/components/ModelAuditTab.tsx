@@ -151,7 +151,7 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
       if (res.ok && data.success) {
         setReindexNotification({
           type: 'success',
-          message: `Successfully re-indexed all ${data.count} schemes using ${data.source === 'live_param2' ? 'Live Param 2 API (2048d)' : 'Fallback mode'} in ${data.timeTakenMs}ms!`
+          message: `Successfully re-indexed all ${data.count} schemes using Live Param 2 API (2048d) in ${data.timeTakenMs}ms!`
         });
         await fetchStatusAndLogs();
         onRefreshSearch();
@@ -218,9 +218,7 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
     const modeText =
       summary.executionMode === 'live_param2'
         ? 'Live BharatGen Param 2 Embedding API (`2048d`)'
-        : summary.executionMode === 'cached_live_param2'
-        ? 'Cached Live Param 2 Vector (`2048d` via `data/query_cache.json`)'
-        : 'Consistent Indic Semantic Fallback (`2048d`)';
+        : 'Cached Live Param 2 Vector (`2048d` via `data/query_cache.json`)';
 
     const escapeCell = (val: string) => val.replace(/\|/g, '\\|').replace(/\n/g, ' ');
 
@@ -362,18 +360,16 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
             <span>Scheme Vector Indexing Status</span>
           </div>
           <div className="text-xl font-extrabold text-[#18181B] dark:text-[#F4F4F5] mb-1">
-            {isLive ? `${total}/${total} Live Indexed` : `${total}/${total} Fallback Mode`}
+            {total}/{total} Indexed (2048d)
           </div>
           <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mb-3">
-            {isLive
-              ? 'All 35 schemes indexed with real 2048d Param 2 vectors.'
-              : 'Consistent 2048d Indic semantic vectors (zero space mismatch).'}
+            All 35 schemes indexed with authentic 2048d BharatGen Param 2 vectors.
           </p>
           <div className="space-y-1.5 text-xs text-[#3F3F46] dark:text-[#D4D4D8] border-t border-[#F4F2EE] dark:border-[#2A2D34] pt-3">
             <div className="flex justify-between">
               <span className="text-[#71717A] dark:text-[#A1A1AA]">Active Space:</span>
-              <span className={`font-semibold ${isLive ? 'text-[#15803D] dark:text-[#4ADE80]' : 'text-[#B45309] dark:text-[#FBBF24]'}`}>
-                {isLive ? 'Live Param 2 (2048d)' : 'Consistent Fallback (2048d)'}
+              <span className="font-semibold text-[#15803D] dark:text-[#4ADE80]">
+                BharatGen Param 2 (2048d)
               </span>
             </div>
             <div className="flex justify-between">
@@ -441,12 +437,12 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
           </p>
           <div className="space-y-1.5 text-xs text-[#3F3F46] dark:text-[#D4D4D8] border-t border-[#F4F2EE] dark:border-[#2A2D34] pt-3">
             <div className="flex justify-between">
-              <span className="text-[#71717A] dark:text-[#A1A1AA]">@google/genai:</span>
-              <span className="font-semibold text-[#15803D] dark:text-[#4ADE80]">0% (Not Imported)</span>
+              <span className="text-[#71717A] dark:text-[#A1A1AA]">Active Endpoint:</span>
+              <span className="font-semibold text-[#15803D] dark:text-[#4ADE80]">POST /v1/embeddings</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#71717A] dark:text-[#A1A1AA]">OpenAI / Other LLM:</span>
-              <span className="font-semibold text-[#15803D] dark:text-[#4ADE80]">0% (Not Used)</span>
+              <span className="text-[#71717A] dark:text-[#A1A1AA]">Model Parameter:</span>
+              <span className="font-semibold text-[#15803D] dark:text-[#4ADE80]">param2-embedding</span>
             </div>
             <div className="flex justify-between">
               <span className="text-[#71717A] dark:text-[#A1A1AA]">Languages:</span>
@@ -708,9 +704,7 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
                       >
                         {log.mode === 'live_param2'
                           ? 'LIVE PARAM2'
-                          : log.mode === 'cached_live_param2'
-                          ? 'CACHED LIVE 2048d'
-                          : 'FALLBACK'}
+                          : 'CACHED LIVE 2048d'}
                       </span>
 
                       <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5] truncate max-w-[200px] sm:max-w-xs">

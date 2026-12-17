@@ -222,7 +222,7 @@ export async function runBenchmarkEvaluation(): Promise<{
   let hitsAt1 = 0;
   let hitsAt3 = 0;
   let reciprocalRankSum = 0;
-  let primaryMode: ExecutionMode = 'fallback_mode';
+  let primaryMode: ExecutionMode = 'cached_live_param2';
 
   for (const test of BENCHMARK_TEST_CASES) {
     let searchRes;

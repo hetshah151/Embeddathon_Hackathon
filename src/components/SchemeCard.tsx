@@ -36,6 +36,7 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
   onTogglePacket
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [summaryLang, setSummaryLang] = useState<'en' | 'hi' | 'gu' | 'ta'>('en');
   const [hasCopied, setHasCopied] = useState(false);
   const [isSimilarOpen, setIsSimilarOpen] = useState(false);
   const [isLoadingSimilar, setIsLoadingSimilar] = useState(false);
@@ -112,6 +113,14 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
           <span className="text-[11px] font-semibold text-[#D95D24] dark:text-[#FB923C] bg-[#FFF7ED] dark:bg-[#2A1D15] px-2 py-0.5 rounded border border-[#FFEDD5] dark:border-[#4D2D1B]">
             {item.category}
           </span>
+
+          {/* Status Badge (e.g. Closed scheme) */}
+          {item.status && (
+            <span className="inline-flex items-center space-x-1 text-[11px] font-bold text-[#B91C1C] dark:text-[#F87171] bg-[#FEF2F2] dark:bg-[#2C1A1A] px-2.5 py-0.5 rounded-full border border-[#FECACA] dark:border-[#522525]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#DC2626] animate-pulse" />
+              <span>{item.status}</span>
+            </span>
+          )}
         </div>
 
         {/* Semantic Match Score Pill */}
@@ -169,10 +178,51 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
           ))}
         </div>
 
-        {/* Plain Benefit Summary */}
+        {/* Plain Benefit Summary + Multilingual Switcher */}
         <div className="bg-[#FAF9F6] dark:bg-[#111215] border border-[#EDEAE3] dark:border-[#2A2D34] rounded-xl p-3 sm:p-4 mb-4 text-xs sm:text-sm text-[#27272A] dark:text-[#D4D4D8] leading-relaxed">
-          <span className="font-bold text-[#18181B] dark:text-[#F4F4F5] block mb-1">Key Benefit Summary:</span>
-          {item.benefit_summary}
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#E5E2DC]/60 dark:border-[#2A2D34]">
+            <span className="font-bold text-[#18181B] dark:text-[#F4F4F5]">Key Benefit Summary:</span>
+            {item.summaries && (
+              <div className="inline-flex items-center space-x-1 bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-lg p-0.5 shadow-2xs">
+                {(
+                  [
+                    { code: 'en', label: 'EN' },
+                    { code: 'hi', label: 'हिं' },
+                    { code: 'gu', label: 'ગુ' },
+                    { code: 'ta', label: 'த' }
+                  ] as const
+                ).map((l) => (
+                  <button
+                    key={l.code}
+                    type="button"
+                    onClick={() => setSummaryLang(l.code)}
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold transition-all cursor-pointer ${
+                      summaryLang === l.code
+                        ? 'bg-[#D95D24] dark:bg-[#E86A33] text-white shadow-2xs'
+                        : 'text-[#71717A] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
+                    }`}
+                    title={`View summary in ${l.code.toUpperCase()}`}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <p className="leading-relaxed">
+            {summaryLang === 'hi' && item.summaries?.hi
+              ? item.summaries.hi
+              : summaryLang === 'gu' && item.summaries?.gu
+              ? item.summaries.gu
+              : summaryLang === 'ta' && item.summaries?.ta
+              ? item.summaries.ta
+              : item.benefit_summary}
+          </p>
+          {item.last_verified && (
+            <p className="mt-2 text-[10px] text-[#A1A1AA] dark:text-[#71717A]">
+              Official data verified: {item.last_verified}
+            </p>
+          )}
         </div>
 
         {/* Action Toolbar */}

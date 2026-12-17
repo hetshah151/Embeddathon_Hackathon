@@ -1,8 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Send,
-  Mic,
-  MicOff,
   ExternalLink,
   CheckCircle2,
   FileText,
@@ -34,44 +32,7 @@ interface SahayakChatProps {
   onClose?: () => void;
 }
 
-interface SpeechRecognitionAlternativeLike {
-  transcript: string;
-  confidence: number;
-}
 
-interface SpeechRecognitionResultLike {
-  isFinal: boolean;
-  length: number;
-  [index: number]: SpeechRecognitionAlternativeLike;
-}
-
-interface SpeechRecognitionEventLike {
-  resultIndex: number;
-  results: {
-    length: number;
-    [index: number]: SpeechRecognitionResultLike;
-  };
-}
-
-interface SpeechRecognitionErrorEventLike {
-  error: string;
-}
-
-interface SpeechRecognitionInstance {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  maxAlternatives: number;
-  onstart: (() => void) | null;
-  onend: (() => void) | null;
-  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-}
-
-type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
 
 type ChatMessage =
   | {
@@ -153,16 +114,6 @@ const REGIONAL_PROMPTS = [
   }
 ];
 
-const VOICE_LANGUAGES = [
-  { code: 'hi-IN', label: 'हिन्दी' },
-  { code: 'gu-IN', label: 'ગુજરાતી' },
-  { code: 'mr-IN', label: 'मराठी' },
-  { code: 'ta-IN', label: 'தமிழ்' },
-  { code: 'te-IN', label: 'తెలుగు' },
-  { code: 'bn-IN', label: 'বাংলা' },
-  { code: 'en-IN', label: 'English' }
-];
-
 export const SahayakChat: React.FC<SahayakChatProps> = ({
   packetSchemes,
   onTogglePacket,
@@ -177,43 +128,17 @@ export const SahayakChat: React.FC<SahayakChatProps> = ({
   const [inputText, setInputText] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [loadingSimilarForId, setLoadingSimilarForId] = useState<string | null>(null);
-  const [voiceLang, setVoiceLang] = useState('hi-IN');
-  const [isListening, setIsListening] = useState(false);
-  const [voiceError, setVoiceError] = useState<string | null>(null);
-  const [speechSupported, setSpeechSupported] = useState(true);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isSending]);
 
-  useEffect(() => {
-    const win = window as unknown as {
-      SpeechRecognition?: SpeechRecognitionConstructor;
-      webkitSpeechRecognition?: SpeechRecognitionConstructor;
-    };
-    if (!win.SpeechRecognition && !win.webkitSpeechRecognition) {
-      setSpeechSupported(false);
-    }
-
-    return () => {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.abort();
-        } catch {
-          // ignore cleanup
-        }
-      }
-    };
-  }, []);
-
   const sendQuery = async (rawQuery: string) => {
     const trimmed = rawQuery.trim();
     if (!trimmed || isSending) return;
 
-    setVoiceError(null);
     setInputText('');
 
     const userMsg: ChatMessage = {
@@ -267,7 +192,7 @@ export const SahayakChat: React.FC<SahayakChatProps> = ({
           id: `err-${Date.now()}`,
           role: 'assistant',
           kind: 'error',
-          message: 'Could not reach the Param 2 embedding service right now. Please try again.'
+          message: 'Live Param 2 API unavailable — try one of the pre-cached example queries below.'
         }
       ]);
     } finally {
@@ -368,88 +293,8 @@ export const SahayakChat: React.FC<SahayakChatProps> = ({
     }
   };
 
-  const handleToggleVoice = () => {
-    setVoiceError(null);
-
-    if (isListening && recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {
-        setIsListening(false);
-      }
-      return;
-    }
-
-    const win = window as unknown as {
-      SpeechRecognition?: SpeechRecognitionConstructor;
-      webkitSpeechRecognition?: SpeechRecognitionConstructor;
-    };
-    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
-
-    if (!SpeechRec) {
-      setSpeechSupported(false);
-      setVoiceError('Voice input requires Chrome, Edge, or Safari.');
-      return;
-    }
-
-    try {
-      const recognition = new SpeechRec();
-      recognition.lang = voiceLang;
-      recognition.interimResults = true;
-      recognition.continuous = false;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        setIsListening(true);
-        setVoiceError(null);
-      };
-
-      recognition.onresult = (event: SpeechRecognitionEventLike) => {
-        let combined = '';
-        let hasFinal = false;
-        for (let i = 0; i < event.results.length; i++) {
-          const r = event.results[i];
-          if (r && r[0]) {
-            combined += r[0].transcript;
-            if (r.isFinal) hasFinal = true;
-          }
-        }
-        const cleaned = combined.trim();
-        if (cleaned) {
-          setInputText(cleaned);
-          if (hasFinal) {
-            sendQuery(cleaned);
-          }
-        }
-      };
-
-      recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
-        setIsListening(false);
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          setVoiceError('Microphone permission denied.');
-        } else if (event.error === 'no-speech') {
-          setVoiceError('No speech detected. Please speak clearly.');
-        } else if (event.error !== 'aborted') {
-          setVoiceError(`Voice error: ${event.error}`);
-        }
-      };
-
-      recognition.onend = () => {
-        setIsListening(false);
-        recognitionRef.current = null;
-      };
-
-      recognitionRef.current = recognition;
-      recognition.start();
-    } catch {
-      setIsListening(false);
-      setVoiceError('Could not start voice recognition.');
-    }
-  };
-
   const handleResetChat = () => {
     setMessages([{ id: `welcome-${Date.now()}`, role: 'assistant', kind: 'welcome' }]);
-    setVoiceError(null);
   };
 
   const isInPacket = (id: string) => packetSchemes.some((s) => s.id === id);
@@ -934,12 +779,6 @@ export const SahayakChat: React.FC<SahayakChatProps> = ({
           ))}
         </div>
 
-        {voiceError && (
-          <p className="text-[11px] text-[#B45309] dark:text-[#FBBF24] font-medium px-1">
-            {voiceError}
-          </p>
-        )}
-
         {/* Composer Form */}
         <form
           onSubmit={(e) => {
@@ -948,41 +787,11 @@ export const SahayakChat: React.FC<SahayakChatProps> = ({
           }}
           className="flex items-center gap-1.5 sm:gap-2"
         >
-          <select
-            aria-label="Voice input language"
-            value={voiceLang}
-            onChange={(e) => setVoiceLang(e.target.value)}
-            disabled={isListening}
-            className="min-h-[44px] px-2 py-1 rounded-xl bg-[#F8F7F4] dark:bg-[#111215] border border-[#E5E2DC] dark:border-[#2A2D34] text-[11px] font-semibold text-[#3F3F46] dark:text-[#D4D4D8] focus:outline-none focus:border-[#D95D24] cursor-pointer flex-shrink-0"
-          >
-            {VOICE_LANGUAGES.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-
-          <button
-            type="button"
-            onClick={handleToggleVoice}
-            aria-label={isListening ? 'Stop voice input' : 'Speak query'}
-            title={speechSupported ? 'Speak in selected language' : 'SpeechRecognition unavailable'}
-            className={`min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border transition-colors cursor-pointer flex-shrink-0 ${
-              isListening
-                ? 'bg-[#D95D24] dark:bg-[#E86A33] border-[#D95D24] text-white animate-pulse'
-                : 'bg-[#F8F7F4] dark:bg-[#111215] border-[#E5E2DC] dark:border-[#2A2D34] text-[#52525B] dark:text-[#A1A1AA] hover:text-[#D95D24] dark:hover:text-[#E86A33]'
-            }`}
-          >
-            {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-          </button>
-
           <input
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder={
-              isListening ? 'Listening... speak your need' : 'Ask in Hindi, Gujarati, Tamil, Hinglish...'
-            }
+            placeholder="Ask in Hindi, Gujarati, Tamil, Hinglish..."
             className="flex-1 min-w-0 min-h-[44px] px-3 py-2 rounded-xl bg-[#F8F7F4] dark:bg-[#111215] border border-[#E5E2DC] dark:border-[#2A2D34] focus:outline-none focus:border-[#D95D24] dark:focus:border-[#E86A33] text-base sm:text-sm text-[#18181B] dark:text-[#F4F4F5] placeholder-[#A1A1AA] dark:placeholder-[#71717A]"
           />
 

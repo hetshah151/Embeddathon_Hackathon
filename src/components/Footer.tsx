@@ -93,7 +93,7 @@ export const Footer: React.FC<FooterProps> = ({
               Embedding Engine
             </span>
             <div className="space-y-1 text-xs text-[#71717A] dark:text-[#A1A1AA]">
-              <p className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">BharatGen Param2-Embedding-1.4B</p>
+              <p className="font-semibold text-[#18181B] dark:text-[#F4F4F5]">BharatGen Param 2 Embedding (param2-embedding)</p>
               <p>2048 Dense Semantic Dims</p>
               <p>Exact Cosine Metric: (Q · D) / ||Q|| ||D||</p>
             </div>

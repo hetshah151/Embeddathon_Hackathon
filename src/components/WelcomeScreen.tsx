@@ -7,7 +7,6 @@ import {
   Cpu, 
   BookOpen, 
   Globe2,
-  Mic,
   FileText,
   Share2,
   Layers,
@@ -470,15 +469,15 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
                   01
                 </span>
                 <div className="flex items-center space-x-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8F7F4] dark:bg-[#111215] text-[#52525B] dark:text-[#A1A1AA] border border-[#E5E2DC] dark:border-[#2A2D34]">
-                  <Mic className="w-3 h-3 text-[#D95D24] dark:text-[#E86A33]" />
-                  <span>Voice / Indic Typing</span>
+                  <Languages className="w-3 h-3 text-[#D95D24] dark:text-[#E86A33]" />
+                  <span>22 Indian Languages</span>
                 </div>
               </div>
               <h3 className="text-sm font-bold text-[#18181B] dark:text-[#F4F4F5] mb-1.5">
-                Type or Speak Naturally
+                Type Naturally in Any Script
               </h3>
               <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
-                Describe your need in your native language or Hinglish (e.g. <em>"dukan ke liye loan"</em>). Tap the browser-native microphone for zero-typing voice search.
+                Describe your need in your native Indian language or Hinglish (e.g. <em>"dukan ke liye loan"</em>). Param 2 maps your intent directly to verified schemes.
               </p>
             </div>
             <div className="mt-4 pt-3 border-t border-[#F4F2EE] dark:border-[#2A2D34] text-[11px] font-semibold text-[#D95D24] dark:text-[#E86A33]">

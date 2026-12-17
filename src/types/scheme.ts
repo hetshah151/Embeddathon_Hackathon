@@ -15,6 +15,13 @@ export interface Scheme {
   documents_required: string[];
   official_portal: string;
   indexing_text: string;
+  status?: string;
+  last_verified?: string;
+  summaries?: {
+    hi?: string;
+    gu?: string;
+    ta?: string;
+  };
 }
 
 export interface SearchResultItem extends Scheme {
@@ -23,7 +30,7 @@ export interface SearchResultItem extends Scheme {
   rank: number;
 }
 
-export type ExecutionMode = 'live_param2' | 'cached_live_param2' | 'fallback_mode';
+export type ExecutionMode = 'live_param2' | 'cached_live_param2';
 
 export interface SearchResponse {
   query: string;
@@ -45,7 +52,7 @@ export interface SimilarSchemesResponse {
   sourceSchemeId: string;
   sourceSchemeTitle: string;
   executionMode: ExecutionMode;
-  vectorSource: 'live_param2' | 'fallback_mode';
+  vectorSource: 'live_param2' | 'cached_live_param2';
   apiLatencyMs: number;
   computeTimeMs: number;
   similarSchemes: SearchResultItem[];
@@ -87,7 +94,7 @@ export interface SemanticClustersResponse {
   totalSchemes: number;
   totalClusters: number;
   pairwiseComparisons: number;
-  vectorSource: 'live_param2' | 'fallback_mode';
+  vectorSource: 'live_param2' | 'cached_live_param2';
   vectorSourceLabel: string;
   computeTimeMs: number;
   clusters: SemanticCluster[];
@@ -102,7 +109,7 @@ export interface AuditApiCallLog {
   mode: ExecutionMode;
   requestType: 'search_query' | 'batch_indexing' | 'benchmark';
   queryText: string;
-  status: 'SUCCESS' | 'ERROR' | 'FALLBACK' | 'CACHED';
+  status: 'SUCCESS' | 'ERROR' | 'CACHED';
   statusCode: number;
   latencyMs: number;
   vectorDimensions: number;

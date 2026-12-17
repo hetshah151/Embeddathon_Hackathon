@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Search, X, ArrowRight, Languages, Sparkles, Filter, ChevronRight, Mic, MicOff } from 'lucide-react';
+import React from 'react';
+import { Search, X, ArrowRight, Languages, Sparkles, Filter, ChevronRight } from 'lucide-react';
 
 interface SearchHeroProps {
   query: string;
@@ -10,127 +10,78 @@ interface SearchHeroProps {
   isLoading: boolean;
 }
 
-interface SpeechRecognitionAlternativeLike {
-  transcript: string;
-  confidence: number;
-}
-
-interface SpeechRecognitionResultLike {
-  isFinal: boolean;
-  length: number;
-  [index: number]: SpeechRecognitionAlternativeLike;
-}
-
-interface SpeechRecognitionEventLike {
-  resultIndex: number;
-  results: {
-    length: number;
-    [index: number]: SpeechRecognitionResultLike;
-  };
-}
-
-interface SpeechRecognitionErrorEventLike {
-  error: string;
-}
-
-interface SpeechRecognitionInstance {
-  lang: string;
-  interimResults: boolean;
-  continuous: boolean;
-  maxAlternatives: number;
-  onstart: (() => void) | null;
-  onend: (() => void) | null;
-  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
-  onerror: ((event: SpeechRecognitionErrorEventLike) => void) | null;
-  start: () => void;
-  stop: () => void;
-  abort: () => void;
-}
-
-type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
-
-const VOICE_LANGUAGES = [
-  { code: 'hi-IN', label: 'हिन्दी' },
-  { code: 'gu-IN', label: 'ગુજરાતી' },
-  { code: 'mr-IN', label: 'मराठी' },
-  { code: 'ta-IN', label: 'தமிழ்' },
-  { code: 'te-IN', label: 'తెలుగు' },
-  { code: 'bn-IN', label: 'বাংলা' },
-  { code: 'en-IN', label: 'English' }
-];
-
-const SAMPLE_QUERIES = [
+const SAMPLE_MULTILINGUAL_QUERIES = [
   {
-    lang: 'Hindi',
-    label: 'हिंदी',
-    text: 'मुझे खेती के लिए सस्ता लोन और खाद की मदद चाहिए',
-    category: 'Agriculture'
+    language: 'Hindi',
+    nativeQuery: 'मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद चाहिए',
+    englishContext: 'Farming fertilizer & seed support',
+    targetCategory: 'Agriculture'
   },
   {
-    lang: 'Gujarati',
-    label: 'ગુજરાતી',
-    text: 'મારે ગામમાં નાની દુકાન કે ધંધો શરૂ કરવા માટે લોન જોઈએ છે',
-    category: 'Business & Loans'
+    language: 'Gujarati',
+    nativeQuery: 'મારે નાની દુકાન કે વેપાર શરૂ કરવા વગર ગેરંટી લોન જોઈએ છે',
+    englishContext: 'Collateral-free shop business loan',
+    targetCategory: 'Business & Loans'
   },
   {
-    lang: 'Marathi',
-    label: 'मराठी',
-    text: 'घराच्या छतावर सोलर पॅनेल बसवून मोफत वीज मिळवण्यासाठी सरकारी अनुदान',
-    category: 'Housing & Women'
+    language: 'Tamil',
+    nativeQuery: 'ஏழை குடும்பத்திற்கு அரசு மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை',
+    englishContext: '5 lakh cashless hospital treatment',
+    targetCategory: 'Healthcare'
   },
   {
-    lang: 'Tamil',
-    label: 'தமிழ்',
-    text: 'ஏழை குடும்பத்திற்கு அரசு மருத்துவமனையில் இலவச சிகிச்சை மற்றும் காப்பீடு',
-    category: 'Healthcare'
+    language: 'Hinglish',
+    nativeQuery: 'meri beti ki higher education aur shaadi ke liye saving scheme',
+    englishContext: 'Daughter education & savings fund',
+    targetCategory: 'Housing & Women'
   },
   {
-    lang: 'Telugu',
-    label: 'తెలుగు',
-    text: 'రోడ్డు పక్కన తోపుడు బండి పెట్టుకునే చిరు వ్యాపారులకు వర్కిング క్యాపిటல் లోన్',
-    category: 'Business & Loans'
+    language: 'Marathi',
+    nativeQuery: 'घराच्या छतावर सोलर पॅनेल बसवून 300 युनिट मोफत वीज',
+    englishContext: 'Rooftop solar 300 units free power',
+    targetCategory: 'Social Security & Energy'
   },
   {
-    lang: 'Bengali',
-    label: 'বাংলা',
-    text: 'কলেজে পড়াশোনা করা ছাত্রছাত্রীদের জন্য সরকারি স্কলারশিপ ও টিউশন ফি মকুব',
-    category: 'Education'
+    language: 'Bengali',
+    nativeQuery: 'কলেজে পড়াশোনা করা ছাত্রছাত্রীদের জন্য সরকারি স্কলারশিপ',
+    englishContext: 'College scholarship & tuition fees',
+    targetCategory: 'Education'
   },
   {
-    lang: 'Kannada',
-    label: 'ಕನ್ನಡ',
-    text: 'ಗ್ರಾಮೀಣ ಭಾಗದ ಬಡ ಕುಟುಂಬಗಳಿಗೆ ಶಾಶ್ವತ ಪಕ್ಕಾ ಮನೆ ನಿರ್ಮಿಸಲು ಸರಕಾರಿ ಧನಸಹಾಯ',
-    category: 'Housing & Women'
+    language: 'Telugu',
+    nativeQuery: 'రోడ్డు పక్కన తోపుడు బండి పెట్టుకునే చిరు వ్యాపారులకు వర్కిング క్యాపిటల్ లోన్',
+    englishContext: 'Street vendor working capital loan',
+    targetCategory: 'Business & Loans'
   },
   {
-    lang: 'Malayalam',
-    label: 'മലയാളം',
-    text: 'പരമ്പരാഗത ആശാരിമാർക്കും തയ്യൽക്കാർക്കും ടൂൾകിറ്റും കുറഞ്ഞ പലിശ വായ്പയും',
-    category: 'Business & Loans'
+    language: 'Kannada',
+    nativeQuery: 'ಗ್ರಾಮೀಣ ಭಾಗದ ವಸತಿರಹಿತ ಬಡ ಕುಟುಂಬಗಳಿಗೆ ಪಕ್ಕಾ ಮನೆ ನಿರ್ಮಿಸಲು ಧನಸಹಾಯ',
+    englishContext: 'Rural village pucca house grant',
+    targetCategory: 'Housing & Women'
   },
   {
-    lang: 'Punjabi',
-    label: 'ਪੰਜਾਬੀ',
-    text: 'ਕਿਸਾਨਾਂ ਲਈ ਹੜ੍ਹ ਜਾਂ ਸੋਕੇ ਨਾਲ ਫਸਲ ਖਰਾਬ ਹੋਣ ਤੇ ਬੀਮਾ ਮੁਆਵਜ਼ਾ',
-    category: 'Agriculture'
+    language: 'Malayalam',
+    nativeQuery: 'പരമ്പരാഗത ആശാരിമാർക്കും കമ്മാരന്മാർക്കും 15000 രൂപയുടെ ടൂൾകിറ്റ്',
+    englishContext: 'Artisan toolkit voucher & credit',
+    targetCategory: 'Business & Loans'
   },
   {
-    lang: 'Odia',
-    label: 'ଓଡ଼ିଆ',
-    text: 'କ୍ଷୁଦ୍ର ଚାଷୀମାନଙ୍କୁ ବିହନ ଓ ସାର କିଣିବା ପାଇଁ ବାର୍ଷିକ ୬୦୦୦ ଟଙ୍କା ଆର୍ଥିକ ସହାୟତା',
-    category: 'Agriculture'
+    language: 'Punjabi',
+    nativeQuery: 'ਕਿਸਾਨਾਂ ਲਈ ਹੜ੍ਹ ਜਾਂ ਸੋਕੇ ਨਾਲ ਫਸਲ ਖਰਾਬ ਹੋਣ ਤੇ ਬੀਮਾ ਮੁਆਵਜ਼ਾ',
+    englishContext: 'Crop insurance for flood & drought',
+    targetCategory: 'Agriculture'
   },
   {
-    lang: 'Urdu',
-    label: 'اردو',
-    text: 'کم آمدنی والے غریب گھرانوں کے لیے مفت ایل پی جی گیس سلنڈر کنکشن',
-    category: 'Housing & Women'
+    language: 'Odia',
+    nativeQuery: 'କ୍ଷୁଦ୍ର ଚାଷୀମାନଙ୍କୁ ବିହନ ଓ ସାର କିଣିବା ପାଇଁ ବାର୍ષିକ ୬୦୦୦ ଟଙ୍କା ସହାୟତା',
+    englishContext: 'Annual 6000 financial support for farmers',
+    targetCategory: 'Agriculture'
   },
   {
-    lang: 'Hinglish',
-    label: 'Hinglish',
-    text: 'meri beti ki padhai aur shaadi ke liye government saving scheme',
-    category: 'Housing & Women'
+    language: 'Urdu',
+    nativeQuery: 'غریب خواتین کے لیے مفت گیس چولہا اور ایل پی جی سلنڈر کنکشن',
+    englishContext: 'Free smoke-free LPG cylinder connection',
+    targetCategory: 'Housing & Women'
   }
 ];
 
@@ -152,115 +103,6 @@ export const SearchHero: React.FC<SearchHeroProps> = ({
   setSelectedCategory,
   isLoading
 }) => {
-  const [voiceLang, setVoiceLang] = useState<string>('hi-IN');
-  const [isListening, setIsListening] = useState(false);
-  const [voiceError, setVoiceError] = useState<string | null>(null);
-  const [speechSupported, setSpeechSupported] = useState(true);
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
-
-  useEffect(() => {
-    const win = window as unknown as {
-      SpeechRecognition?: SpeechRecognitionConstructor;
-      webkitSpeechRecognition?: SpeechRecognitionConstructor;
-    };
-    if (!win.SpeechRecognition && !win.webkitSpeechRecognition) {
-      setSpeechSupported(false);
-    }
-
-    return () => {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.abort();
-        } catch {
-          // ignore cleanup errors
-        }
-      }
-    };
-  }, []);
-
-  const handleToggleVoice = () => {
-    setVoiceError(null);
-
-    if (isListening && recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {
-        setIsListening(false);
-      }
-      return;
-    }
-
-    const win = window as unknown as {
-      SpeechRecognition?: SpeechRecognitionConstructor;
-      webkitSpeechRecognition?: SpeechRecognitionConstructor;
-    };
-    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
-
-    if (!SpeechRec) {
-      setSpeechSupported(false);
-      setVoiceError('Browser-native SpeechRecognition is not supported in this browser. Try Chrome, Edge, or Safari.');
-      return;
-    }
-
-    try {
-      const recognition = new SpeechRec();
-      recognition.lang = voiceLang;
-      recognition.interimResults = true;
-      recognition.continuous = false;
-      recognition.maxAlternatives = 1;
-
-      recognition.onstart = () => {
-        setIsListening(true);
-        setVoiceError(null);
-      };
-
-      recognition.onresult = (event: SpeechRecognitionEventLike) => {
-        let combined = '';
-        let hasFinal = false;
-
-        for (let i = 0; i < event.results.length; i++) {
-          const result = event.results[i];
-          if (result && result[0]) {
-            combined += result[0].transcript;
-            if (result.isFinal) {
-              hasFinal = true;
-            }
-          }
-        }
-
-        const cleaned = combined.trim();
-        if (cleaned) {
-          setQuery(cleaned);
-          if (hasFinal) {
-            onSearch(cleaned);
-          }
-        }
-      };
-
-      recognition.onerror = (event: SpeechRecognitionErrorEventLike) => {
-        setIsListening(false);
-        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-          setVoiceError('Microphone access was denied. Please allow microphone permission in your browser.');
-        } else if (event.error === 'no-speech') {
-          setVoiceError('No speech detected. Tap the microphone and speak clearly.');
-        } else if (event.error !== 'aborted') {
-          setVoiceError(`Voice input error (${event.error}). Please try again.`);
-        }
-      };
-
-      recognition.onend = () => {
-        setIsListening(false);
-        recognitionRef.current = null;
-      };
-
-      recognitionRef.current = recognition;
-      recognition.start();
-    } catch {
-      setIsListening(false);
-      setVoiceError('Could not start microphone recognition on this device.');
-    }
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (query.trim()) {
@@ -268,49 +110,37 @@ export const SearchHero: React.FC<SearchHeroProps> = ({
     }
   };
 
-  const handlePillClick = (text: string) => {
-    setQuery(text);
-    onSearch(text);
+  const handleSelectSample = (sample: typeof SAMPLE_MULTILINGUAL_QUERIES[0]) => {
+    setQuery(sample.nativeQuery);
+    setSelectedCategory(sample.targetCategory);
+    onSearch(sample.nativeQuery);
   };
 
-  const activeVoiceLabel = VOICE_LANGUAGES.find((l) => l.code === voiceLang)?.label || 'हिन्दी';
-
   return (
-    <div className="py-3 sm:py-6 border-b border-[#E5E2DC] dark:border-[#2A2D34] transition-colors">
-      {/* Editorial Headline */}
-      <div className="text-center max-w-3xl mx-auto mb-4 sm:mb-6 px-1">
-        <div className="inline-flex items-center space-x-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] text-[10px] sm:text-xs font-semibold text-[#52525B] dark:text-[#A1A1AA] mb-2.5">
-          <Languages className="w-3.5 h-3.5 text-[#D95D24] dark:text-[#E86A33] flex-shrink-0" />
-          <span>Cross-Lingual Param 2 Search · 22 Indic Languages</span>
-        </div>
-        <h1 className="text-xl sm:text-4xl font-extrabold tracking-tight text-[#18181B] dark:text-[#F4F4F5] leading-tight mb-1.5 sm:mb-2">
-          Find Citizen Welfare in <span className="text-[#D95D24] dark:text-[#E86A33]">Any Indian Language</span>
+    <div className="pt-2 sm:pt-4 pb-2">
+      {/* Search Header */}
+      <div className="text-center max-w-2xl mx-auto mb-4 sm:mb-6 px-2">
+        <h1 className="text-xl sm:text-3xl font-extrabold text-[#18181B] dark:text-[#F4F4F5] tracking-tight leading-tight mb-2">
+          Find Any Indian Welfare Scheme in Your Language
         </h1>
-        <p className="text-xs sm:text-base text-[#52525B] dark:text-[#A1A1AA] max-w-2xl mx-auto px-1">
-          Type or speak naturally in your mother tongue. Param 2 extracts dense semantic vectors to match official English policy benefits with high confidence.
+        <p className="text-xs sm:text-sm text-[#52525B] dark:text-[#A1A1AA] leading-relaxed">
+          Describe your real-world struggle or need. BharatGen's Param 2 embedding engine maps your everyday words directly to verified central &amp; state benefits.
         </p>
       </div>
 
-      {/* Main Search Input Form - Mobile Optimized */}
-      <form onSubmit={handleSubmit} className="relative max-w-3xl mx-auto mb-3">
-        <div className={`relative flex flex-col sm:flex-row items-stretch sm:items-center bg-[#FFFFFF] dark:bg-[#1A1C20] rounded-xl sm:rounded-2xl border shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all p-1.5 sm:p-2 ${
-          isListening
-            ? 'border-[#D95D24] dark:border-[#E86A33] ring-2 ring-[#D95D24]/20 dark:ring-[#E86A33]/20'
-            : 'border-[#D4D0C8] dark:border-[#2A2D34] focus-within:border-[#D95D24] dark:focus-within:border-[#E86A33] focus-within:ring-2 focus-within:ring-[#D95D24]/10 dark:focus-within:ring-[#E86A33]/15'
-        }`}>
-          {/* Input field with 16px font to prevent mobile zoom */}
-          <div className="flex items-center flex-1 min-h-[48px] px-2.5 gap-1.5">
-            <Search className="w-5 h-5 text-[#D95D24] dark:text-[#E86A33] flex-shrink-0 mr-1" />
+      {/* Search Input Box */}
+      <form onSubmit={handleSubmit} className="max-w-4xl mx-auto">
+        <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] rounded-xl sm:rounded-2xl border border-[#D4D0C8] dark:border-[#2A2D34] p-1.5 sm:p-2 shadow-[0_2px_12px_rgba(0,0,0,0.04)] focus-within:border-[#D95D24] dark:focus-within:border-[#E86A33] focus-within:ring-2 focus-within:ring-[#D95D24]/10 transition-all flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 sm:gap-0">
+          {/* Text Input Area */}
+          <div className="flex-1 flex items-center px-3 py-1.5 sm:py-0">
+            <Search className="w-5 h-5 text-[#71717A] dark:text-[#A1A1AA] flex-shrink-0 mr-2.5" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder={
-                isListening
-                  ? `Listening in ${activeVoiceLabel}... speak now`
-                  : "e.g. 'खेती के लिए खाद और बीज' or 'small business loan'..."
-              }
-              className="w-full text-base sm:text-base bg-transparent text-[#18181B] dark:text-[#F4F4F5] placeholder-[#A1A1AA] dark:placeholder-[#71717A] focus:outline-none"
+              placeholder="e.g. 'મને નાનો ધંધો શરૂ કરવા લોન જોઈએ' or 'मेरी बेटी की पढ़ाई के लिए स्कीम'..."
+              className="w-full min-h-[44px] bg-transparent text-sm sm:text-base text-[#18181B] dark:text-[#F4F4F5] placeholder-[#A1A1AA] dark:placeholder-[#71717A] focus:outline-none"
+              aria-label="Search welfare schemes in any Indian language"
             />
             {query && (
               <button
@@ -323,54 +153,6 @@ export const SearchHero: React.FC<SearchHeroProps> = ({
                 <X className="w-4 h-4" />
               </button>
             )}
-
-            {/* Compact Voice Language Selector + Browser-Native Microphone Button */}
-            <div className="flex items-center space-x-1 pl-1.5 border-l border-[#E5E2DC] dark:border-[#2A2D34] flex-shrink-0">
-              <label htmlFor="voice-lang-select" className="sr-only">
-                Voice input language
-              </label>
-              <select
-                id="voice-lang-select"
-                value={voiceLang}
-                onChange={(e) => setVoiceLang(e.target.value)}
-                disabled={isListening}
-                title="Select spoken language for browser microphone"
-                className="min-h-[36px] max-w-[84px] sm:max-w-none px-2 py-1 rounded-lg bg-[#F8F7F4] dark:bg-[#111215] border border-[#E5E2DC] dark:border-[#2A2D34] text-[11px] font-semibold text-[#3F3F46] dark:text-[#D4D4D8] focus:outline-none focus:border-[#D95D24] dark:focus:border-[#E86A33] cursor-pointer disabled:opacity-60"
-              >
-                {VOICE_LANGUAGES.map((lang) => (
-                  <option key={lang.code} value={lang.code}>
-                    {lang.label}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                onClick={handleToggleVoice}
-                aria-pressed={isListening}
-                aria-label={isListening ? 'Stop voice input' : `Speak query in ${activeVoiceLabel}`}
-                title={
-                  !speechSupported
-                    ? 'Browser SpeechRecognition not available'
-                    : isListening
-                    ? 'Listening... tap to stop'
-                    : `Speak in ${activeVoiceLabel} (Browser-Native Speech API)`
-                }
-                className={`min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl border transition-all cursor-pointer ${
-                  isListening
-                    ? 'bg-[#D95D24] dark:bg-[#E86A33] border-[#D95D24] dark:border-[#E86A33] text-white shadow-sm animate-pulse'
-                    : speechSupported
-                    ? 'bg-[#F8F7F4] dark:bg-[#111215] border-[#E5E2DC] dark:border-[#2A2D34] text-[#52525B] dark:text-[#A1A1AA] hover:border-[#D95D24] dark:hover:border-[#E86A33] hover:text-[#D95D24] dark:hover:text-[#E86A33]'
-                    : 'bg-[#F8F7F4] dark:bg-[#111215] border-[#E5E2DC] dark:border-[#2A2D34] text-[#A1A1AA]'
-                }`}
-              >
-                {isListening ? (
-                  <MicOff className="w-4 h-4" />
-                ) : (
-                  <Mic className="w-4 h-4" />
-                )}
-              </button>
-            </div>
           </div>
 
           {/* Search Button */}
@@ -395,23 +177,9 @@ export const SearchHero: React.FC<SearchHeroProps> = ({
           </div>
         </div>
 
-        {/* Listening status or Voice Error Notice */}
-        {isListening && (
-          <div className="mt-2 flex items-center justify-center space-x-2 text-xs font-semibold text-[#D95D24] dark:text-[#E86A33]">
-            <span className="w-2 h-2 rounded-full bg-[#D95D24] dark:bg-[#E86A33] animate-ping" />
-            <span>Listening in {activeVoiceLabel} via browser Web Speech API... Speak your need.</span>
-          </div>
-        )}
-
-        {voiceError && (
-          <p className="mt-2 text-[11px] sm:text-xs text-center text-[#B45309] dark:text-[#FBBF24] font-medium px-2">
-            {voiceError}
-          </p>
-        )}
-
         {/* Language Helper Note */}
         <p className="mt-2 text-[11px] sm:text-xs text-center text-[#71717A] dark:text-[#A1A1AA] italic px-2">
-          Type or tap the mic to speak in Hindi, Gujarati, Marathi, Tamil, Telugu, Bengali, or English (zero external speech AI).
+          Type your need in Hindi, Gujarati, Marathi, Tamil, Telugu, Bengali, Hinglish, or English.
         </p>
       </form>
 
@@ -428,41 +196,58 @@ export const SearchHero: React.FC<SearchHeroProps> = ({
           </span>
         </div>
 
-        {/* Swipeable Snap Strip */}
-        <div className="flex items-center space-x-2 overflow-x-auto no-scrollbar snap-x snap-mandatory py-1 px-0.5">
-          {SAMPLE_QUERIES.map((sample, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => handlePillClick(sample.text)}
-              className="snap-start flex-shrink-0 group flex items-center space-x-1.5 sm:space-x-2 min-h-[36px] sm:min-h-[42px] px-3 py-1.5 rounded-xl bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D95D24] dark:hover:border-[#E86A33] active:bg-[#FDF8F5] dark:active:bg-[#111215] text-left text-xs transition-all shadow-[0_1px_2px_rgba(0,0,0,0.02)] cursor-pointer"
-            >
-              <span className="font-bold text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#F8F7F4] dark:bg-[#111215] text-[#D95D24] dark:text-[#E86A33] border border-[#E5E2DC] dark:border-[#2A2D34] group-hover:bg-[#D95D24] group-hover:text-white dark:group-hover:bg-[#E86A33] transition-colors">
-                {sample.label}
-              </span>
-              <span className="text-[#3F3F46] dark:text-[#D4D4D8] group-hover:text-[#18181B] dark:group-hover:text-[#F4F4F5] whitespace-nowrap font-medium">
-                {sample.text}
-              </span>
-            </button>
-          ))}
+        <div className="flex items-center space-x-2 overflow-x-auto pb-2 pt-0.5 no-scrollbar snap-x">
+          {SAMPLE_MULTILINGUAL_QUERIES.map((sample, idx) => {
+            const isCurrent = query === sample.nativeQuery;
+
+            return (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => handleSelectSample(sample)}
+                className={`snap-start flex-shrink-0 min-h-[44px] flex items-center space-x-2 px-3.5 py-2 rounded-xl border text-left transition-all cursor-pointer ${
+                  isCurrent
+                    ? 'bg-[#FFF7ED] dark:bg-[#2A1D15] border-[#D95D24] dark:border-[#E86A33] text-[#D95D24] dark:text-[#E86A33] ring-1 ring-[#D95D24]/20 shadow-xs'
+                    : 'bg-[#FFFFFF] dark:bg-[#1A1C20] border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D4D0C8] dark:hover:border-[#3F434C] text-[#18181B] dark:text-[#F4F4F5] hover:bg-[#FAF9F6] dark:hover:bg-[#202228]'
+                }`}
+                title={`Search in ${sample.language}: "${sample.nativeQuery}"`}
+              >
+                <div className="flex flex-col">
+                  <div className="flex items-center space-x-1.5">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#D95D24] dark:text-[#E86A33]">
+                      {sample.language}
+                    </span>
+                    <span className="text-[10px] text-[#A1A1AA]">·</span>
+                    <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] font-medium truncate max-w-[150px]">
+                      {sample.englishContext}
+                    </span>
+                  </div>
+                  <span className="text-xs font-semibold truncate max-w-[240px] sm:max-w-xs mt-0.5">
+                    "{sample.nativeQuery}"
+                  </span>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Category Filter Chips */}
-      <div className="max-w-4xl mx-auto mt-3 pt-3 border-t border-[#E5E2DC]/70 dark:border-[#2A2D34]">
-        <div className="flex items-center space-x-1.5 overflow-x-auto no-scrollbar snap-x py-1">
-          <span className="text-xs font-bold text-[#52525B] dark:text-[#A1A1AA] flex items-center space-x-1 flex-shrink-0 pr-1.5">
-            <Filter className="w-3.5 h-3.5 text-[#71717A] dark:text-[#A1A1AA]" />
+      {/* Category Pills Filter Bar */}
+      <div className="max-w-4xl mx-auto mt-4 sm:mt-5 pt-3 border-t border-[#EDEAE3] dark:border-[#2A2D34]">
+        <div className="flex items-center space-x-1.5 overflow-x-auto pb-1 no-scrollbar snap-x">
+          <span className="text-xs font-bold text-[#71717A] dark:text-[#A1A1AA] flex items-center space-x-1 mr-1 flex-shrink-0">
+            <Filter className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Category:</span>
           </span>
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`min-h-[36px] sm:min-h-[38px] px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              className={`snap-start min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                 selectedCategory === cat
                   ? 'bg-[#18181B] dark:bg-[#E86A33] text-white shadow-xs'
-                  : 'bg-[#FFFFFF] dark:bg-[#1A1C20] text-[#52525B] dark:text-[#A1A1AA] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
+                  : 'bg-[#FFFFFF] dark:bg-[#1A1C20] text-[#52525B] dark:text-[#A1A1AA] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D4D0C8] dark:hover:border-[#3F434C] hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
               }`}
             >
               {cat}

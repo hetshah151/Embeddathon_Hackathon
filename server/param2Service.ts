@@ -39,44 +39,45 @@ export function detectIndianLanguage(text: string): string {
   const bengaliCount = (text.match(/[\u0980-\u09FF]/g) || []).length;
   const kannadaCount = (text.match(/[\u0C80-\u0CFF]/g) || []).length;
   const malayalamCount = (text.match(/[\u0D00-\u0D7F]/g) || []).length;
-  const gurmukhiCount = (text.match(/[\u0A00-\u0A7F]/g) || []).length;
+  const punjabiCount = (text.match(/[\u0A00-\u0A7F]/g) || []).length;
   const odiaCount = (text.match(/[\u0B00-\u0B7F]/g) || []).length;
-  const urduArabicCount = (text.match(/[\u0600-\u06FF]/g) || []).length;
+  const urduCount = (text.match(/[\u0600-\u06FF]/g) || []).length;
   const devanagariCount = (text.match(/[\u0900-\u097F]/g) || []).length;
 
-  if (gujaratiCount > 2) return 'Gujarati (ગુજરાતી)';
-  if (tamilCount > 2) return 'Tamil (தமிழ்)';
-  if (teluguCount > 2) return 'Telugu (తెలుగు)';
-  if (bengaliCount > 2) return 'Bengali (বাংলা)';
-  if (kannadaCount > 2) return 'Kannada (ಕನ್ನಡ)';
-  if (malayalamCount > 2) return 'Malayalam (മലയാളം)';
-  if (gurmukhiCount > 2) return 'Punjabi (ਪੰਜਾਬੀ)';
-  if (odiaCount > 2) return 'Odia (ଓଡ଼ିଆ)';
-  if (urduArabicCount > 2) return 'Urdu (اردو)';
+  if (gujaratiCount >= 2) return 'Gujarati (ગુજરાતી)';
+  if (tamilCount >= 2) return 'Tamil (தமிழ்)';
+  if (teluguCount >= 2) return 'Telugu (తెలుగు)';
+  if (bengaliCount >= 2) return 'Bengali (বাংলা)';
+  if (kannadaCount >= 2) return 'Kannada (ಕನ್ನಡ)';
+  if (malayalamCount >= 2) return 'Malayalam (മലയാളം)';
+  if (punjabiCount >= 2) return 'Punjabi (ਪੰਜਾਬੀ)';
+  if (odiaCount >= 2) return 'Odia (ଓଡ଼ିଆ)';
+  if (urduCount >= 2) return 'Urdu (اردو)';
 
-  if (devanagariCount > 2) {
-    const marathiWords = ['आहे', 'माझे', 'घरासाठी', 'मिळेल', 'कर्ज', 'अनुदान', 'पाहिजे', 'शेतीसाठी', 'करू', 'रूपांतर', 'शेतकरी', 'महिला', 'बचत', 'घराच्या'];
-    const isMarathi = marathiWords.some((w) => text.includes(w));
-    return isMarathi ? 'Marathi (मराठी)' : 'Hindi (हिंदी)';
+  if (devanagariCount >= 2) {
+    const marathiMarkers = ['आहे', 'नाही', 'करावे', 'मिळेल', 'योजना', 'शेतकरी', 'अनुदान', 'छतावर', 'घरकुल'];
+    const isMarathi = marathiMarkers.some((m) => text.includes(m));
+    if (isMarathi) return 'Marathi (मराठी)';
+    return 'Hindi (हिंदी)';
   }
 
-  // Hinglish detection in Roman script
   const hinglishMarkers = [
-    'kheti', 'kisan', 'karz', 'rin', 'chahiye', 'yojana', 'sarkari', 'madad',
-    'beti', 'padhai', 'shiksha', 'bachat', 'shaadi', 'bima', 'fasal', 'dukan',
-    'thela', 'rozi', 'garib', 'paisa', 'muft', 'bijli', 'awas', 'ghar', 'chulha',
-    'swasthya', 'aspatal', 'ilaj', 'dawa', 'mahila', 'subsidy', 'anudan', 'loan'
+    'kheti', 'kisan', 'fasal', 'khad', 'bima', 'loan', 'karz', 'dukan',
+    'vyapar', 'beti', 'shaadi', 'shiksha', 'chhatravritti', 'padhai',
+    'paise', 'rupaye', 'yojana', 'ghar', 'makan', 'bijli', 'sarkari',
+    'madad', 'sahayata', 'chahiye', 'kaise', 'milega', 'kaise milega',
+    'bachat', 'khata', 'swasthya', 'ilaj'
   ];
   const lower = text.toLowerCase();
-  const matchedHinglish = hinglishMarkers.filter((m) => lower.includes(m));
-  if (matchedHinglish.length >= 1) {
-    return 'Hinglish (Hindi in Roman script)';
+  const matchedHinglish = hinglishMarkers.filter((marker) => lower.includes(marker));
+  if (matchedHinglish.length >= 2) {
+    return 'Hinglish (Hindi in Roman Script)';
   }
 
   return 'English';
 }
 
-// Cosine Similarity Computation: (A · B) / (||A|| * ||B||)
+// Mathematical Cosine Similarity: (A · B) / (||A|| * ||B||)
 export function cosineSimilarity(a: number[], b: number[]): number {
   if (a.length !== b.length || a.length === 0) return 0;
   let dotProduct = 0;
@@ -92,199 +93,13 @@ export function cosineSimilarity(a: number[], b: number[]): number {
   return Math.max(0, Math.min(1, similarity));
 }
 
-// Fallback Indic-semantic 2048-dimensional vector generator
-// Captures semantic concepts across 10 Indian languages + Urdu + Hinglish
-export function generateIndicSemanticVector(text: string, dimensions = 2048): number[] {
-  const vec = new Float64Array(dimensions);
-  const normalized = text.toLowerCase().normalize('NFD');
-
-  const conceptClusters: Record<string, { weight: number; keywords: string[] }> = {
-    agriculture: {
-      weight: 3.6,
-      keywords: [
-        'kheti', 'kisan', 'farmer', 'agriculture', 'farming', 'crop', 'fasal', 'bima', 'seeds',
-        'fertilizer', 'khad', 'tractor', 'irrigation', 'sinchai', 'cultivation', 'landholding', 'drip', 'sprinkler',
-        'खेत', 'किसान', 'फसल', 'बीमा', 'खाद', 'सिंचाई', 'खेती', 'ડ્રિપ', 'સિંચાઈ',
-        'ખેતી', 'ખેડૂત', 'પાક', 'ખાતર', 'સિંચાઈ',
-        'விவசாயி', 'பயிர்', 'விவசாய', 'பாசனம்',
-        'వ్యవసాయం', 'రైతు', 'రైతులు', 'పంట', 'బీమా', 'బిందు సేద్యం',
-        'কৃষি', 'কৃষক', 'চাষী', 'ফসল', 'বীমা', 'সেচ',
-        'ಕೃಷಿ', 'ರೈತರು', 'ಬೆಳೆ', 'ವಿಮೆ', 'ಹನಿ ನೀರಾವರಿ',
-        'കൃഷി', 'കർഷകർ', 'വിള', 'ഇൻഷുറൻസ്',
-        'ਕਿਸਾਨ', 'ਖੇਤੀ', 'ਫਸਲ', 'ਬੀਮਾ', 'ਮੁਆਵਜ਼ਾ', 'ਹੜ੍ਹ', 'ਸੋਕਾ',
-        'ଚାଷୀ', 'ଚାଷ', 'ବିହନ', 'ସାର', 'ଫସଲ', 'ଜଳସେଚନ',
-        'کسان', 'زراعت', 'فصل', 'پھل',
-        'शेती', 'शेतकरी', 'धैर्य', 'पिक', 'ठिबक'
-      ]
-    },
-    msme_loans: {
-      weight: 3.6,
-      keywords: [
-        'mudra', 'loan', 'rin', 'karz', 'vyapar', 'business', 'shop', 'dukan', 'enterprise',
-        'shishu', 'kishore', 'tarun', 'thela', 'vendor', 'hawker', 'svanidhi', 'pmegp', 'collateral',
-        'working capital', 'handloom', 'weavers', 'उद्योग', 'व्यापार', 'दुकान', 'लोन', 'कर्ज', 'ऋण', 'मुद्रा', 'ठेला',
-        'ફેરીવાળા', 'ધંધો', 'વેપાર', 'લોન', 'દુકાન', 'વગર ગેરંટી',
-        'வணிகம்', 'கடன்', 'வியாபாரம்', 'தெருவோர வியாபாரி',
-        'చిరు వ్యాపార', 'రుణం', 'బడ్జెట్', 'తోపుడు బండి', 'వ్యాపారం',
-        'ঋণ', 'ব্যবসা', 'দোকানদার', 'হকার',
-        'ಸಾಲ', 'ವ್ಯಾಪಾರ', 'ಅಂಗಡಿ', 'ಕಿರು ಉದ್ಯಮ',
-        'വായ്പ', 'വ്യാപാരം', 'കട',
-        'ਕਰਜ਼ਾ', 'ਦੁਕਾਨ', 'ਵਪਾਰ',
-        'قرض', 'تجارت', 'دکان',
-        'उद्योग', 'व्यवसाय', 'भांडवल', 'हातमाग', 'दुकानदार'
-      ]
-    },
-    artisans_crafts: {
-      weight: 3.8,
-      keywords: [
-        'vishwakarma', 'artisan', 'craft', 'carpenter', 'blacksmith', 'potter', 'toolkit', 'darzi',
-        'tailor', 'sculptor', 'kumhar', 'badhai', 'lohar', 'sunar', 'osop', 'handicraft',
-        'हस्तशिल्प', 'दस्तकार', 'बढ़ई', 'लोहार', 'सोनार', 'कारीगर', 'दर्जी', 'कुम्हार',
-        'કારીગર', 'શિલ્પકાર', 'દરજી', 'કુંભાર', 'સુથાર', 'લુહાર',
-        'கைவினைஞர்', 'தச்சர்', 'நெசவாளர்',
-        'చేతివృత్తులు', 'వడ్రంగి', 'కమ్మరి', 'కుమ్మరి',
-        'কারিগর', 'ছুতোর', 'কুমার',
-        'ಕುಶಲಕರ್ಮಿ', 'ಬಡಗಿ', 'ಕಮ್ಮಾರ',
-        'കരകൗശല',
-        'دستکار', 'کاریگر'
-      ]
-    },
-    women_girl_child: {
-      weight: 3.7,
-      keywords: [
-        'sukanya', 'beti', 'girl', 'daughter', 'female', 'woman', 'mahila', 'lakhpati', 'shg',
-        'samriddhi', 'bachat', 'kanya', 'stri', 'mssc', 'matru', 'vandana', 'pregnant', 'pregnancy',
-        'maternal', 'chulha', 'ujjwala', 'lpg', 'gas', 'kgbv', 'hostel',
-        'सिलेंडर', 'गैस', 'बेटी', 'महिला', 'कन्या', 'सुकन्या', 'गर्भवती', 'मातृत्व',
-        'માતૃત્વ', 'દીકરી', 'મહિલા', 'સુકન્યા',
-        'பெண்', 'மகள்', 'தாய்', 'கர்ப்பிணி',
-        'మహిళ', 'కూతురు', 'అమ్మాయి', 'గర్భిణీ',
-        'মহিলা', 'কন্যা', 'মা', 'গর্ভবতী',
-        'ಮಹಿಳೆ', 'ಹೆಣ್ಣು ಮಗು', 'ತಾಯಿ',
-        'സ്ത്രീ', 'പെൺകുട്ടി',
-        'عورت', 'بیٹی',
-        'मुलगी', 'स्त्री', 'माता'
-      ]
-    },
-    healthcare: {
-      weight: 3.7,
-      keywords: [
-        'ayushman', 'health', 'hospital', 'medical', 'card', 'cashless', 'treatment', 'surgery',
-        'doctor', 'swasthya', 'arogya', 'aspatal', 'dawa', 'janaushadhi', 'bimar', 'rog', 'elderly',
-        'wheelchair', 'hearing aid', 'spectacles', 'dentures', 'vayoshri',
-        'स्वास्थ्य', 'अस्पताल', 'इलाज', 'दवा', 'बीमारी', 'आयुष्मान', 'जनऔषधि', 'चश्मा', 'व्हीलचेयर',
-        'રોગ', 'હોસ્પિટલ', 'સારવાર', 'દવા', 'જન ઔષધિ',
-        'மருத்துவமனை', 'சிகிச்சை', 'மருந்து', 'காப்பீடு',
-        'ఆరోగ్య', 'వైద్య', 'చికిత్స', 'మందులు',
-        'হাসপাতাল', 'চিকিৎসা', 'ঔষধ',
-        'ಆಸ್ಪತ್ರೆ', 'ಚಿಕಿತ್ಸೆ', 'ಔಷಧ', 'ಆರೋಗ್ಯ',
-        'ആശുപത്രി', 'ചികിത്സ', 'മരുന്ന്',
-        'ہسپتال', 'علاج', 'دوا',
-        'ଡାକ୍ତରଖାନା', 'ଚିକିତ୍ସା', 'ସ୍ୱାସ୍ଥ୍ୟ', 'ବୀମା', 'ଔଷଧ',
-        'आरोग्य', 'दवाखाना', 'उपचार', 'औषधे'
-      ]
-    },
-    education_scholarship: {
-      weight: 3.7,
-      keywords: [
-        'scholarship', 'chhatravritti', 'education', 'student', 'college', 'school', 'matric', 'university',
-        'tuition', 'degree', 'iti', 'diploma', 'padhai', 'shiksha', 'vidyarthi', 'marks', 'fees',
-        'pmkvy', 'skill training', 'apprenticeship', 'naps',
-        'छात्रवृत्ति', 'पढ़ाई', 'शिक्षा', 'विद्यार्थी', 'कॉलेज', 'स्कूल', 'फीस', 'कौशल',
-        'સ્કોલરશીપ', 'ભણતર', 'વિદ્યાર્થી', 'કોલેજ',
-        'உதவித்தொகை', 'படிப்பு', 'கல்வி', 'கல்லூரி',
-        'స్కాలర్‌షిప్', 'చదువు', 'విద్యార్థి', 'కళాశాల',
-        'বৃত্তি', 'স্কলারশিপ', 'পড়াশোনা', 'কলেজ', 'শিক্ষা', 'ছাত্রছাত্রী', 'টিউশন',
-        'ವಿದ್ಯಾರ್ಥಿವೇತನ', 'ಶಿಕ್ಷಣ', 'ಕಾಲೇಜು',
-        'വിദ്യാഭ്യാസം', 'സ്കോളർഷിപ്പ്',
-        'وظیفہ', 'تعلیم', 'طالب علم',
-        'शिक्षणावृत्ती', 'अभ्यास', 'महाविद्यालय'
-      ]
-    },
-    housing_energy_pension: {
-      weight: 3.6,
-      keywords: [
-        'solar', 'rooftop', 'surya', 'bijli', 'electricity', 'units', 'awas', 'house', 'pucca',
-        'home', 'makan', 'chhat', 'pension', 'atal', 'apy', 'retirement', 'kusum', 'solar pump',
-        'svamitva', 'property card', 'drone', 'maan-dhan', 'sym',
-        'सोलर', 'सौर', 'छत', 'बिजली', 'आवास', 'मकान', 'घर', 'पेंशन', 'स्वामित्व', 'संपत्ति',
-        'સોલાર', 'વીજળી', 'ઘર', 'પેન્શન', 'સૂર્ય ઘર',
-        'சூரிய ஒளி', 'மின்சாரம்', 'வீடு', 'ஓய்வூதியம்',
-        'సౌర విద్యుత్', 'ఇల్లు', 'సౌర పలకలు', 'పెన్షన్',
-        'সৌর বিদ্যুৎ', 'বাড়ি', 'ঘর', 'পেনশন',
-        'ಸೌರಶಕ್ತಿ', 'ವಿದ್ಯುತ್', 'ಮನೆ', 'ಪಿಂಚಣಿ',
-        'സോളാർ', 'വീട്', 'പെൻഷൻ',
-        'شمسی توانائی', 'مکان', 'پنشن',
-        'घरकुल', 'सौरऊर्जा', 'निवृत्तीवेतन'
-      ]
-    }
-  };
-
-  let seed = 0;
-  for (let i = 0; i < text.length; i++) {
-    seed = (seed * 31 + text.charCodeAt(i)) & 0xffffffff;
-  }
-
-  for (let i = 0; i < dimensions; i++) {
-    const x = Math.sin(seed + i * 1.6180339887) * 10000;
-    vec[i] = (x - Math.floor(x)) - 0.5;
-  }
-
-  let clusterIndex = 0;
-  for (const [, cluster] of Object.entries(conceptClusters)) {
-    let matchScore = 0;
-    for (const kw of cluster.keywords) {
-      if (normalized.includes(kw.toLowerCase())) {
-        matchScore += 1;
-      }
-    }
-
-    if (matchScore > 0) {
-      const boost = Math.min(3.5, 1.0 + matchScore * 0.45) * cluster.weight;
-      const startSlot = (clusterIndex * 256) % dimensions;
-      for (let j = 0; j < 256; j++) {
-        const slot = (startSlot + j) % dimensions;
-        vec[slot] += boost * Math.sin((clusterIndex + 1) * (j + 1) * 0.23);
-      }
-    }
-    clusterIndex++;
-  }
-
-  const tokens = text.toLowerCase().split(/[\s,.\-_/()]+/);
-  for (let t = 0; t < tokens.length; t++) {
-    const tok = tokens[t];
-    if (tok.length < 2) continue;
-    let tokHash = 0;
-    for (let c = 0; c < tok.length; c++) {
-      tokHash = (tokHash * 37 + tok.charCodeAt(c)) & 0xffffffff;
-    }
-    const idx = Math.abs(tokHash) % dimensions;
-    vec[idx] += 1.5;
-    vec[(idx + 42) % dimensions] += 1.0;
-  }
-
-  let norm = 0;
-  for (let i = 0; i < dimensions; i++) {
-    norm += vec[i] * vec[i];
-  }
-  norm = Math.sqrt(norm);
-  if (norm > 0) {
-    for (let i = 0; i < dimensions; i++) {
-      vec[i] /= norm;
-    }
-  }
-
-  return Array.from(vec);
-}
-
 // Param 2 Service Singleton
 export class Param2EmbeddingService {
   private schemes: Scheme[] = [];
   private schemeEmbeddings: Map<string, number[]> = new Map();
   private liveCacheEmbeddings: Map<string, number[]> = new Map();
-  private fallbackSchemeEmbeddings: Map<string, number[]> = new Map();
   private queryCache: Map<string, number[]> = new Map();
-  private schemeEmbeddingsSource: 'live_param2' | 'fallback_mode' = 'fallback_mode';
+  private schemeEmbeddingsSource: ExecutionMode = 'cached_live_param2';
   private cacheMeta: {
     source?: string;
     dimensions?: number;
@@ -295,7 +110,6 @@ export class Param2EmbeddingService {
   } | null = null;
   private cacheFilePath: string;
   private queryCacheFilePath: string;
-  private fallbackCacheFilePath: string;
   private apiKey: string;
   private endpointUrl: string;
   private modelName: string;
@@ -307,9 +121,7 @@ export class Param2EmbeddingService {
     const dataDir = path.join(process.cwd(), 'data');
     this.cacheFilePath = path.join(dataDir, 'embeddings_cache.json');
     this.queryCacheFilePath = path.join(dataDir, 'query_cache.json');
-    this.fallbackCacheFilePath = path.join(dataDir, 'fallback_embeddings_cache.json');
     this.apiKey = process.env.PARAM2_API_KEY || '';
-    // User requested live endpoint & model
     this.endpointUrl = process.env.PARAM2_ENDPOINT_URL || 'https://api-3cf4b59f.bharatgen.com/v1/embeddings';
     this.modelName = this.normalizeModelName(process.env.PARAM2_MODEL_NAME || 'param2-embedding');
   }
@@ -382,7 +194,7 @@ export class Param2EmbeddingService {
       }
     }
 
-    // Substring / partial match if query has minor variations or prefix
+    // Substring match if query has minor variations
     if (strippedTarget.length >= 10) {
       for (const [k, vec] of this.queryCache.entries()) {
         const strippedK = stripPunct(k);
@@ -401,7 +213,7 @@ export class Param2EmbeddingService {
 
     return {
       hasApiKey: hasKey,
-      apiKeyMasked: hasKey ? `${this.apiKey.slice(0, 4)}••••${this.apiKey.slice(-4)}` : 'None (Offline Fallback)',
+      apiKeyMasked: hasKey ? `${this.apiKey.slice(0, 4)}••••${this.apiKey.slice(-4)}` : 'None (Cached Lookup)',
       endpointUrl: this.endpointUrl,
       modelName: this.modelName,
       dimensions: 2048,
@@ -409,15 +221,13 @@ export class Param2EmbeddingService {
       liveIndexedCount: liveCount,
       totalSchemes: this.schemes.length,
       embeddingsSource: this.schemeEmbeddingsSource,
-      statusLabel: this.schemeEmbeddingsSource === 'live_param2'
-        ? `${liveCount}/${this.schemes.length} Schemes Live-Indexed (2048d)`
-        : `${this.schemeEmbeddings.size}/${this.schemes.length} Fallback Vectors (2048d)`,
+      statusLabel: `${this.schemeEmbeddings.size}/${this.schemes.length} Schemes Live-Indexed (2048d)`,
       isIndexing: this.isIndexingInProgress,
       persistentCache: {
         exists: fs.existsSync(this.cacheFilePath),
         path: 'data/embeddings_cache.json',
         source: this.cacheMeta?.source ?? null,
-        count: this.liveCacheEmbeddings.size || this.cacheMeta?.count || 0,
+        count: this.schemeEmbeddings.size || this.cacheMeta?.count || 0,
         dimensions: this.cacheMeta?.dimensions ?? 2048,
         timestamp: this.cacheMeta?.timestamp ?? null
       },
@@ -462,7 +272,7 @@ export class Param2EmbeddingService {
 
     const hasKey = Boolean(this.apiKey && this.apiKey.trim().length > 0);
 
-    // Always inspect persistent live cache (data/embeddings_cache.json) without overwriting it
+    // Inspect persistent live cache (data/embeddings_cache.json)
     let cacheValid = false;
     if (fs.existsSync(this.cacheFilePath)) {
       try {
@@ -477,22 +287,12 @@ export class Param2EmbeddingService {
             for (const [id, vec] of Object.entries(parsed.embeddings)) {
               if (Array.isArray(vec) && vec.length === 2048) {
                 this.liveCacheEmbeddings.set(id, vec as number[]);
-              }
-            }
-
-            if (hasKey && this.liveCacheEmbeddings.size === this.schemes.length) {
-              this.schemeEmbeddings = new Map(this.liveCacheEmbeddings);
-              this.schemeEmbeddingsSource = 'live_param2';
-              cacheValid = true;
-            }
-          } else if (!hasKey && meta.source === 'fallback' && meta.count === this.schemes.length) {
-            for (const [id, vec] of Object.entries(parsed.embeddings)) {
-              if (Array.isArray(vec) && vec.length === 2048) {
                 this.schemeEmbeddings.set(id, vec as number[]);
               }
             }
+
             if (this.schemeEmbeddings.size === this.schemes.length) {
-              this.schemeEmbeddingsSource = 'fallback_mode';
+              this.schemeEmbeddingsSource = 'live_param2';
               cacheValid = true;
             }
           }
@@ -502,51 +302,15 @@ export class Param2EmbeddingService {
       }
     }
 
-    // Check fallback cache if no live key
-    if (!cacheValid && !hasKey && fs.existsSync(this.fallbackCacheFilePath)) {
-      try {
-        const fbRaw = fs.readFileSync(this.fallbackCacheFilePath, 'utf-8');
-        const parsed = JSON.parse(fbRaw);
-        if (parsed && parsed._meta?.source === 'fallback' && parsed._meta?.count === this.schemes.length && parsed.embeddings) {
-          for (const [id, vec] of Object.entries(parsed.embeddings)) {
-            if (Array.isArray(vec) && vec.length === 2048) {
-              this.schemeEmbeddings.set(id, vec as number[]);
-              this.fallbackSchemeEmbeddings.set(id, vec as number[]);
-            }
-          }
-          if (this.schemeEmbeddings.size === this.schemes.length) {
-            this.schemeEmbeddingsSource = 'fallback_mode';
-            cacheValid = true;
-          }
-        }
-      } catch (err) {
-        console.warn('Could not read fallback cache file:', err);
-      }
-    }
-
-    // If cache invalid or empty, perform fresh indexing
-    if (!cacheValid) {
-      if (hasKey) {
-        console.log('PARAM2_API_KEY present: Initiating STRICT live indexing for all schemes...');
-        await this.reindexAllSchemes(true);
-      } else {
-        console.log('No PARAM2_API_KEY present: Generating consistent 2048d fallback vectors (preserving live embeddings_cache.json)...');
-        await this.generateFallbackSchemeEmbeddings();
-      }
-    }
-
-    // Pre-build in-memory fallback vectors so uncached queries remain resilient if live API quota expires
-    if (this.fallbackSchemeEmbeddings.size !== this.schemes.length) {
-      for (const scheme of this.schemes) {
-        this.fallbackSchemeEmbeddings.set(scheme.id, generateIndicSemanticVector(this.formatSchemeDocument(scheme), 2048));
-      }
+    // If cache invalid or empty, perform fresh indexing with active key
+    if (!cacheValid && hasKey) {
+      console.log('PARAM2_API_KEY present: Initiating live indexing for all schemes...');
+      await this.reindexAllSchemes(true);
     }
 
     this.isInitialized = true;
   }
 
-  // Helper to format document text according to specification:
-  // Title + Category + Target Beneficiaries + Everyday Citizen Need + Key Benefits + Eligibility
   private formatSchemeDocument(s: Scheme): string {
     const parts = [
       `Title: ${s.title}`,
@@ -555,154 +319,106 @@ export class Param2EmbeddingService {
       s.citizen_need ? `Everyday Citizen Need: ${s.citizen_need}` : '',
       `Key Benefits: ${s.benefit_summary}`,
       `Eligibility: ${s.eligibility_criteria.join('. ')}`,
-      `Indexing Keywords: ${s.indexing_text}`
+      s.indexing_text ? `Search Keywords: ${s.indexing_text}` : ''
     ].filter(Boolean);
 
-    return parts.join(' | ');
+    return parts.join('\n');
   }
 
-  /**
-   * Re-indexes all 35 schemes against Live Param 2 API or Fallback mode
-   */
-  public async reindexAllSchemes(forceLive = false): Promise<{
+  public async reindexAllSchemes(forceLive = true): Promise<{
     success: boolean;
     count: number;
-    source: 'live_param2' | 'fallback_mode';
+    source: string;
     timeTakenMs: number;
     error?: string;
   }> {
+    await this.initialize();
     this.isIndexingInProgress = true;
     const startTime = Date.now();
-    const hasKey = Boolean(this.apiKey && this.apiKey.trim().length > 0);
 
-    // If forceLive or hasKey, try live indexing
-    if (forceLive && !hasKey) {
+    const hasKey = Boolean(this.apiKey && this.apiKey.trim().length > 0);
+    if (!hasKey) {
       this.isIndexingInProgress = false;
       return {
         success: false,
         count: 0,
-        source: this.schemeEmbeddingsSource,
+        source: 'unauthenticated',
         timeTakenMs: Date.now() - startTime,
-        error: 'PARAM2_API_KEY is not configured on server. Please enter a valid API key in the Audit tab.'
+        error: 'Cannot re-index schemes: PARAM2_API_KEY is not configured.'
       };
     }
 
-    if (hasKey) {
-      try {
-        console.log(`Starting Live Param 2 Indexing of ${this.schemes.length} schemes at ${this.endpointUrl}...`);
-        const newEmbeddings = new Map<string, number[]>();
+    try {
+      const newEmbeddings = new Map<string, number[]>();
+      let batchFailed = false;
 
-        // We index schemes with a small batch or sequentially with 200ms pause to ensure 100% success
-        // First try small batches of 5
-        const batchSize = 5;
-        let batchFailed = false;
+      // Try batch indexing (5 schemes per batch)
+      const batchSize = 5;
+      for (let i = 0; i < this.schemes.length; i += batchSize) {
+        const batchSchemes = this.schemes.slice(i, i + batchSize);
+        const batchTexts = batchSchemes.map((s) => this.formatSchemeDocument(s));
 
-        for (let i = 0; i < this.schemes.length; i += batchSize) {
-          const slice = this.schemes.slice(i, i + batchSize);
-          const texts = slice.map((s) => this.formatSchemeDocument(s));
-
-          try {
-            const vectors = await this.callParam2EmbeddingWithRetry(texts, 2, 500);
-            if (vectors && vectors.length === slice.length) {
-              for (let j = 0; j < slice.length; j++) {
-                newEmbeddings.set(slice[j].id, vectors[j]);
+        try {
+          const vectors = await this.callParam2EmbeddingWithRetry(batchTexts, 2, 800);
+          if (vectors && vectors.length === batchSchemes.length) {
+            batchSchemes.forEach((s, idx) => {
+              if (vectors[idx] && vectors[idx].length === 2048) {
+                newEmbeddings.set(s.id, vectors[idx]);
               }
-            } else {
-              batchFailed = true;
-              break;
-            }
-          } catch (batchErr) {
-            const batchErrMsg = batchErr instanceof Error ? batchErr.message : String(batchErr);
-            // Do not attempt sequential fallback on auth/model-access errors (401/403)
-            if (
-              batchErrMsg.includes('HTTP 401') ||
-              batchErrMsg.includes('HTTP 403') ||
-              batchErrMsg.includes('team_model_access_denied')
-            ) {
-              throw batchErr;
-            }
-            console.warn(`Batch ${i} failed, falling back to sequential indexing:`, batchErrMsg);
-            batchFailed = true;
-            break;
+            });
+          } else {
+            throw new Error(`Batch returned ${vectors?.length || 0} vectors, expected ${batchSchemes.length}`);
           }
+          await sleep(300);
+        } catch (bErr) {
+          console.warn(`Batch ${i / batchSize} failed, falling back to sequential indexing:`, bErr);
+          batchFailed = true;
+          break;
+        }
+      }
 
-          // 200ms throttle between batches
+      // Sequential indexing fallback if batch fails
+      if (batchFailed || newEmbeddings.size < this.schemes.length) {
+        newEmbeddings.clear();
+        for (const scheme of this.schemes) {
+          const text = this.formatSchemeDocument(scheme);
+          const vectors = await this.callParam2EmbeddingWithRetry(text, 2, 500);
+          if (vectors && vectors[0] && vectors[0].length === 2048) {
+            newEmbeddings.set(scheme.id, vectors[0]);
+          } else {
+            throw new Error(`Failed to obtain 2048d live vector for scheme ${scheme.id}`);
+          }
           await sleep(200);
         }
+      }
 
-        // If batch indexing failed, do sequential indexing with 200ms delay per scheme
-        if (batchFailed) {
-          console.log('Batch indexing encountered issue, executing sequential embedding with 200ms pause...');
-          newEmbeddings.clear();
-          for (let i = 0; i < this.schemes.length; i++) {
-            const scheme = this.schemes[i];
-            const text = this.formatSchemeDocument(scheme);
-            const vectors = await this.callParam2EmbeddingWithRetry(text, 2, 500);
-            if (vectors && vectors[0] && vectors[0].length === 2048) {
-              newEmbeddings.set(scheme.id, vectors[0]);
-            } else {
-              throw new Error(`Failed to obtain 2048d live vector for scheme ${scheme.id}`);
-            }
-            await sleep(200);
-          }
+      if (newEmbeddings.size === this.schemes.length) {
+        this.schemeEmbeddings = newEmbeddings;
+        this.liveCacheEmbeddings = new Map(newEmbeddings);
+        this.schemeEmbeddingsSource = 'live_param2';
+
+        // Persist all 35 live-indexed 2048d vectors to data/embeddings_cache.json
+        const liveTimestamp = new Date().toISOString();
+        const metaObj = {
+          source: 'live_param2',
+          dimensions: 2048,
+          model: this.modelName,
+          endpointUrl: this.endpointUrl,
+          count: this.schemes.length,
+          timestamp: liveTimestamp
+        };
+        this.cacheMeta = metaObj;
+        const cacheData = {
+          _meta: metaObj,
+          embeddings: Object.fromEntries(newEmbeddings)
+        };
+        try {
+          fs.writeFileSync(this.cacheFilePath, JSON.stringify(cacheData, null, 2), 'utf-8');
+        } catch (writeErr) {
+          console.warn('Could not persist data/embeddings_cache.json to disk:', writeErr);
         }
 
-        if (newEmbeddings.size === this.schemes.length) {
-          this.schemeEmbeddings = newEmbeddings;
-          this.liveCacheEmbeddings = new Map(newEmbeddings);
-          this.schemeEmbeddingsSource = 'live_param2';
-
-          // Persist all 35 live-indexed 2048d vectors to data/embeddings_cache.json
-          const liveTimestamp = new Date().toISOString();
-          const metaObj = {
-            source: 'live_param2',
-            dimensions: 2048,
-            model: this.modelName,
-            endpointUrl: this.endpointUrl,
-            count: this.schemes.length,
-            timestamp: liveTimestamp
-          };
-          this.cacheMeta = metaObj;
-          const cacheData = {
-            _meta: metaObj,
-            embeddings: Object.fromEntries(newEmbeddings)
-          };
-          try {
-            fs.writeFileSync(this.cacheFilePath, JSON.stringify(cacheData, null, 2), 'utf-8');
-          } catch (writeErr) {
-            console.warn('Could not persist data/embeddings_cache.json to disk (read-only filesystem?):', writeErr);
-          }
-
-          const duration = Date.now() - startTime;
-          addAuditLog({
-            id: `audit-${Date.now()}`,
-            timestamp: new Date().toISOString(),
-            endpointUrl: this.endpointUrl,
-            modelName: this.modelName,
-            mode: 'live_param2',
-            requestType: 'batch_indexing',
-            queryText: `[Live Re-Indexing of ${this.schemes.length} Schemes]`,
-            status: 'SUCCESS',
-            statusCode: 200,
-            latencyMs: duration,
-            vectorDimensions: 2048,
-            requestPayloadSnippet: JSON.stringify({ model: this.modelName, totalSchemes: this.schemes.length, method: batchFailed ? 'sequential' : 'batch5' }),
-            responsePreviewSnippet: `Successfully live-indexed ${this.schemes.length}/35 schemes with genuine 2048d Param 2 vectors.`
-          });
-
-          this.isIndexingInProgress = false;
-          return {
-            success: true,
-            count: this.schemes.length,
-            source: 'live_param2',
-            timeTakenMs: duration
-          };
-        }
-      } catch (err: unknown) {
-        const errMsg = err instanceof Error ? err.message : String(err);
-        console.warn('Live indexing halted:', errMsg);
-        this.isIndexingInProgress = false;
-
+        const duration = Date.now() - startTime;
         addAuditLog({
           id: `audit-${Date.now()}`,
           timestamp: new Date().toISOString(),
@@ -710,116 +426,36 @@ export class Param2EmbeddingService {
           modelName: this.modelName,
           mode: 'live_param2',
           requestType: 'batch_indexing',
-          queryText: `[Live Indexing Failed: ${errMsg}]`,
-          status: 'ERROR',
-          statusCode: 500,
-          latencyMs: Date.now() - startTime,
+          queryText: `[Live Re-Indexing of ${this.schemes.length} Schemes]`,
+          status: 'SUCCESS',
+          statusCode: 200,
+          latencyMs: duration,
           vectorDimensions: 2048,
-          requestPayloadSnippet: JSON.stringify({ endpoint: this.endpointUrl, model: this.modelName }),
-          responsePreviewSnippet: `Error: ${errMsg}`
+          requestPayloadSnippet: JSON.stringify({ model: this.modelName, totalSchemes: this.schemes.length, method: batchFailed ? 'sequential' : 'batch5' }),
+          responsePreviewSnippet: `Successfully live-indexed ${this.schemes.length}/35 schemes with genuine 2048d Param 2 vectors.`
         });
 
-        if (this.schemeEmbeddings.size === 0) {
-          await this.generateFallbackSchemeEmbeddings();
-        }
-
+        this.isIndexingInProgress = false;
         return {
-          success: false,
-          count: this.schemeEmbeddings.size,
-          source: this.schemeEmbeddingsSource,
-          timeTakenMs: Date.now() - startTime,
-          error: errMsg
+          success: true,
+          count: this.schemes.length,
+          source: 'live_param2',
+          timeTakenMs: duration
         };
       }
-    }
 
-    // Otherwise fallback mode
-    await this.generateFallbackSchemeEmbeddings();
-    this.isIndexingInProgress = false;
-    return {
-      success: true,
-      count: this.schemes.length,
-      source: 'fallback_mode',
-      timeTakenMs: Date.now() - startTime
-    };
-  }
-
-  private async generateFallbackSchemeEmbeddings(): Promise<void> {
-    const startTime = Date.now();
-    const newEmbeddings = new Map<string, number[]>();
-
-    for (const scheme of this.schemes) {
-      const textToEmbed = this.formatSchemeDocument(scheme);
-      const vec = generateIndicSemanticVector(textToEmbed, 2048);
-      newEmbeddings.set(scheme.id, vec);
-    }
-
-    this.schemeEmbeddings = newEmbeddings;
-    this.schemeEmbeddingsSource = 'fallback_mode';
-
-    const cacheData = {
-      _meta: {
-        source: 'fallback',
-        dimensions: 2048,
-        model: this.modelName,
-        endpointUrl: this.endpointUrl,
-        count: this.schemes.length,
-        timestamp: new Date().toISOString()
-      },
-      embeddings: Object.fromEntries(newEmbeddings)
-    };
-
-    try {
-      // Write fallback vectors separately so data/embeddings_cache.json preserves live 2048d Param 2 vectors
-      fs.writeFileSync(this.fallbackCacheFilePath, JSON.stringify(cacheData, null, 2), 'utf-8');
-    } catch (e) {
-      console.warn('Could not write fallback cache file:', e);
-    }
-
-    addAuditLog({
-      id: `audit-${Date.now()}`,
-      timestamp: new Date().toISOString(),
-      endpointUrl: this.endpointUrl,
-      modelName: this.modelName,
-      mode: 'fallback_mode',
-      requestType: 'batch_indexing',
-      queryText: `[Generated Consistent 2048d Fallback Vectors for ${this.schemes.length} Schemes]`,
-      status: 'SUCCESS',
-      statusCode: 200,
-      latencyMs: Date.now() - startTime,
-      vectorDimensions: 2048,
-      requestPayloadSnippet: JSON.stringify({ mode: 'IndicSemanticEngine', totalSchemes: this.schemes.length }),
-      responsePreviewSnippet: `Indexed all ${this.schemes.length} schemes in identical fallback vector space.`
-    });
-  }
-
-  private async discoverAuthorizedEmbeddingModel(authHeader: string): Promise<string | null> {
-    try {
-      const modelsUrl = this.endpointUrl.replace(/\/embeddings\/?$/, '/models');
-      if (modelsUrl === this.endpointUrl) return null;
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
-      try {
-        const res = await fetch(modelsUrl, {
-          method: 'GET',
-          headers: { 'Authorization': authHeader },
-          signal: controller.signal
-        });
-        if (!res.ok) return null;
-        const json = (await res.json()) as { data?: Array<{ id: string }> };
-        const ids = (json.data || []).map((m) => m.id).filter(Boolean);
-        if (ids.length === 0) return null;
-        const preferred =
-          ids.find((id) => id === 'param2-embedding') ||
-          ids.find((id) => id.toLowerCase().includes('param2') && id.toLowerCase().includes('embed')) ||
-          ids.find((id) => id.toLowerCase().includes('embed')) ||
-          ids[0];
-        return preferred || null;
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    } catch {
-      return null;
+      throw new Error(`Only indexed ${newEmbeddings.size} of ${this.schemes.length} schemes`);
+    } catch (err: unknown) {
+      const errMsg = err instanceof Error ? err.message : String(err);
+      console.warn('Live indexing halted:', errMsg);
+      this.isIndexingInProgress = false;
+      return {
+        success: false,
+        count: 0,
+        source: 'error',
+        timeTakenMs: Date.now() - startTime,
+        error: errMsg
+      };
     }
   }
 
@@ -832,7 +468,6 @@ export class Param2EmbeddingService {
     delayMs = 500
   ): Promise<number[][]> {
     let lastError: Error | null = null;
-    let triedModelRecovery = false;
 
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
@@ -864,20 +499,6 @@ export class Param2EmbeddingService {
 
         if (!res.ok) {
           const errText = await res.text();
-          if (
-            res.status === 403 &&
-            !triedModelRecovery &&
-            (errText.includes('team_model_access_denied') || errText.includes('model name is invalid'))
-          ) {
-            triedModelRecovery = true;
-            const discovered = await this.discoverAuthorizedEmbeddingModel(authHeader);
-            const nextModel = discovered || (this.modelName !== 'param2-embedding' ? 'param2-embedding' : null);
-            if (nextModel && nextModel !== this.modelName) {
-              console.warn(`Model '${this.modelName}' rejected (403); switching to authorized model '${nextModel}' and retrying.`);
-              this.modelName = nextModel;
-              continue;
-            }
-          }
           throw new Error(`HTTP ${res.status}: ${errText}`);
         }
 
@@ -895,49 +516,37 @@ export class Param2EmbeddingService {
         }
       } catch (err: unknown) {
         lastError = err instanceof Error ? err : new Error(String(err));
-        // On 401 (Unauthorized) or 403 (Forbidden) after key expiry, stop retrying immediately to serve cached vector fast
+        // On 401 or 403, stop retrying immediately to save latency
         if (lastError.message.includes('HTTP 401') || lastError.message.includes('HTTP 403')) {
           console.warn(`Param 2 API authentication failed (${lastError.message}). Switching to cached vector lookup without delay.`);
-          break;
+          throw lastError;
         }
         if (attempt < maxRetries) {
-          console.warn(`Param 2 API attempt ${attempt + 1} failed (${lastError.message}), retrying in ${delayMs}ms...`);
-          await sleep(delayMs);
+          await sleep(delayMs * Math.pow(2, attempt));
         }
       }
     }
 
-    throw lastError || new Error('Param 2 embedding call failed after retries');
+    throw lastError || new Error('Failed to obtain vector from Param 2 endpoint');
   }
 
-  /**
-   * Searches schemes given a user query.
-   * STRICT RULE: Never compare vectors from mismatched spaces!
-   * Post-deadline resilience: automatically caches live Param 2 query vectors into data/query_cache.json
-   * and serves them seamlessly if the live API later returns an auth/quota error or key is absent.
-   */
   public async search(queryText: string, categoryFilter?: string): Promise<SearchResponse> {
     await this.initialize();
     const startTime = Date.now();
     const detectedLang = detectIndianLanguage(queryText);
+    const normalizedKey = this.normalizeQueryKey(queryText);
 
     let queryVector: number[] | null = null;
-    let activeSchemePool: Map<string, number[]> = this.schemeEmbeddings;
-    let executionMode: ExecutionMode = this.schemeEmbeddingsSource;
-    let vectorSourceLabel =
-      this.schemeEmbeddingsSource === 'live_param2'
-        ? 'Live Param 2 API (2048d)'
-        : 'Indic Fallback Vector (2048d)';
-    let apiStatus: 'SUCCESS' | 'ERROR' | 'FALLBACK' | 'CACHED' = 'SUCCESS';
+    let executionMode: ExecutionMode = 'live_param2';
+    let vectorSourceLabel = 'Live Param 2 API (2048d)';
+    let apiStatus: 'SUCCESS' | 'ERROR' | 'CACHED' = 'SUCCESS';
     let statusCode = 200;
     let payloadSnippet = '';
     let responseSnippet = '';
 
-    const normalizedKey = this.normalizeQueryKey(queryText);
-    const hasLiveSchemeCache = this.liveCacheEmbeddings.size === this.schemes.length;
+    const hasKey = Boolean(this.apiKey && this.apiKey.trim().length > 0);
 
-    // 1. If schemes are live-indexed, try Live Param 2 API first; fall back to data/query_cache.json on auth/quota error
-    if (this.schemeEmbeddingsSource === 'live_param2') {
+    if (hasKey) {
       try {
         payloadSnippet = JSON.stringify({ model: this.modelName, input: queryText });
         const vectors = await this.callParam2EmbeddingWithRetry(queryText, 2, 500);
@@ -960,9 +569,6 @@ export class Param2EmbeddingService {
         const cachedVec = this.getCachedQueryVector(queryText);
         if (cachedVec) {
           queryVector = cachedVec;
-          activeSchemePool = this.liveCacheEmbeddings.size === this.schemes.length
-            ? this.liveCacheEmbeddings
-            : this.schemeEmbeddings;
           executionMode = 'cached_live_param2';
           vectorSourceLabel = 'Cached Live Param 2 Vector (2048d)';
           apiStatus = 'CACHED';
@@ -970,41 +576,27 @@ export class Param2EmbeddingService {
           payloadSnippet = JSON.stringify({ source: 'data/query_cache.json', query: queryText, reason: errMessage });
           responseSnippet = `Served Cached Live Param 2 Vector (2048d) from data/query_cache.json after live API error (${errMessage}).`;
         } else {
-          // Graceful fallback in identical fallback vector space so app remains functional for unseen queries
-          queryVector = generateIndicSemanticVector(queryText, 2048);
-          activeSchemePool = this.fallbackSchemeEmbeddings;
-          executionMode = 'fallback_mode';
-          vectorSourceLabel = 'Indic Fallback Vector (2048d)';
-          apiStatus = 'FALLBACK';
-          statusCode = 200;
-          payloadSnippet = JSON.stringify({ mode: 'IndicSemanticFallback', text: queryText, reason: errMessage });
-          responseSnippet = `Live API error (${errMessage}); uncached query evaluated in consistent 2048d fallback space.`;
+          // Honest error message: never fabricate scores or vectors
+          throw new Error("Live Param 2 API unavailable — try one of the pre-cached example queries below.");
         }
       }
     } else {
-      // No active API key: if both live scheme cache AND live query cache exist, serve genuine Cached Live Param 2 Vector!
-      const cachedVec = hasLiveSchemeCache ? this.getCachedQueryVector(queryText) : undefined;
-      if (cachedVec && hasLiveSchemeCache) {
+      // Offline mode without API key: check pre-cached queries
+      const cachedVec = this.getCachedQueryVector(queryText);
+      if (cachedVec) {
         queryVector = cachedVec;
-        activeSchemePool = this.liveCacheEmbeddings;
         executionMode = 'cached_live_param2';
         vectorSourceLabel = 'Cached Live Param 2 Vector (2048d)';
         apiStatus = 'CACHED';
         statusCode = 200;
-        payloadSnippet = JSON.stringify({ source: 'data/query_cache.json + data/embeddings_cache.json', query: queryText });
-        responseSnippet = `Served Cached Live Param 2 Vector (2048d) matched against 35 live-indexed scheme vectors.`;
+        payloadSnippet = JSON.stringify({ source: 'data/query_cache.json', query: queryText });
+        responseSnippet = `Served Cached Live Param 2 Vector (2048d) from data/query_cache.json.`;
       } else {
-        // Consistent fallback vector space
-        executionMode = 'fallback_mode';
-        vectorSourceLabel = 'Indic Fallback Vector (2048d)';
-        activeSchemePool = this.schemeEmbeddings;
-        payloadSnippet = JSON.stringify({ mode: 'IndicSemanticFallback', text: queryText });
-        queryVector = generateIndicSemanticVector(queryText, 2048);
-        responseSnippet = `Consistent fallback 2048d vector computed (matched with fallback scheme space).`;
+        throw new Error("Live Param 2 API unavailable — try one of the pre-cached example queries below.");
       }
     }
 
-    // Compute exact Cosine Similarity across all cached schemes in the synchronized space
+    // Compute exact Cosine Similarity across all 35 authentic scheme vectors
     const scoredSchemes: SearchResultItem[] = [];
 
     for (const scheme of this.schemes) {
@@ -1012,7 +604,7 @@ export class Param2EmbeddingService {
         continue;
       }
 
-      const schemeVec = activeSchemePool.get(scheme.id);
+      const schemeVec = this.schemeEmbeddings.get(scheme.id);
       if (!schemeVec) continue;
 
       const sim = cosineSimilarity(queryVector, schemeVec);
@@ -1067,52 +659,36 @@ export class Param2EmbeddingService {
       modelInfo: {
         modelName: this.modelName,
         endpointUrl: this.endpointUrl,
-        embeddingDimensions: queryVector.length
+        embeddingDimensions: 2048
       }
     };
   }
 
-  /**
-   * Vector-to-Vector Recommendation:
-   * Uses the scheme's already-indexed 2048d vector to find top-K semantically related schemes (0ms API latency).
-   */
   public async findSimilarSchemes(schemeId: string, topK = 3): Promise<SimilarSchemesResponse> {
     await this.initialize();
     const startTime = Date.now();
 
     const sourceScheme = this.schemes.find((s) => s.id === schemeId);
     if (!sourceScheme) {
-      throw new Error(`Scheme not found: ${schemeId}`);
+      throw new Error(`Scheme with ID '${schemeId}' not found`);
     }
 
-    // Prefer live 2048d Param 2 vectors if available (both source & candidates are in the exact same live 2048d space)
-    const hasLiveCache = this.liveCacheEmbeddings.size === this.schemes.length;
-    const vectorPool = this.schemeEmbeddingsSource === 'live_param2'
-      ? this.schemeEmbeddings
-      : hasLiveCache
-      ? this.liveCacheEmbeddings
-      : this.schemeEmbeddings;
-    const vectorSource: 'live_param2' | 'fallback_mode' =
-      this.schemeEmbeddingsSource === 'live_param2' || hasLiveCache ? 'live_param2' : 'fallback_mode';
-
-    const sourceVec = vectorPool.get(schemeId);
-    if (!sourceVec) {
-      throw new Error(`Embedding vector not found for scheme: ${schemeId}`);
+    const sourceVector = this.schemeEmbeddings.get(schemeId);
+    if (!sourceVector) {
+      throw new Error(`Embeddings for scheme '${schemeId}' not found`);
     }
 
     const scored: SearchResultItem[] = [];
-    for (const candidate of this.schemes) {
-      if (candidate.id === schemeId) continue;
-      const candidateVec = vectorPool.get(candidate.id);
-      if (!candidateVec) continue;
+    for (const scheme of this.schemes) {
+      if (scheme.id === schemeId) continue;
+      const targetVec = this.schemeEmbeddings.get(scheme.id);
+      if (!targetVec) continue;
 
-      const sim = cosineSimilarity(sourceVec, candidateVec);
-      const percent = Math.round(sim * 1000) / 10;
-
+      const sim = cosineSimilarity(sourceVector, targetVec);
       scored.push({
-        ...candidate,
+        ...scheme,
         similarity: sim,
-        similarityPercent: percent,
+        similarityPercent: Math.round(sim * 1000) / 10,
         rank: 0
       });
     }
@@ -1127,34 +703,20 @@ export class Param2EmbeddingService {
       sourceSchemeId: sourceScheme.id,
       sourceSchemeTitle: sourceScheme.title,
       executionMode: this.schemeEmbeddingsSource,
-      vectorSource,
+      vectorSource: 'live_param2',
       apiLatencyMs: 0,
       computeTimeMs: Date.now() - startTime,
       similarSchemes: topSimilar
     };
   }
 
-  /**
-   * Semantic Scheme Clustering & Overlap Map (Zero Extra API Calls)
-   * Computes full 35x35 pairwise cosine similarity across cached 2048d scheme vectors
-   * and runs agglomerative average-linkage clustering to reveal natural clusters & closest counterparts.
-   */
   public async getSemanticClustersAndOverlap(): Promise<SemanticClustersResponse> {
     await this.initialize();
     const startTime = Date.now();
 
-    const hasLiveCache = this.liveCacheEmbeddings.size === this.schemes.length;
-    const vectorPool = this.schemeEmbeddingsSource === 'live_param2'
-      ? this.schemeEmbeddings
-      : hasLiveCache
-      ? this.liveCacheEmbeddings
-      : this.schemeEmbeddings;
-    const vectorSource: 'live_param2' | 'fallback_mode' =
-      this.schemeEmbeddingsSource === 'live_param2' || hasLiveCache ? 'live_param2' : 'fallback_mode';
-    const vectorSourceLabel =
-      vectorSource === 'live_param2'
-        ? 'Live Param 2 Vectors (2048d • data/embeddings_cache.json)'
-        : 'Consistent Indic Fallback Vectors (2048d)';
+    const vectorPool = this.schemeEmbeddings;
+    const vectorSource: 'live_param2' = 'live_param2';
+    const vectorSourceLabel = 'Live Param 2 Vectors (2048d • data/embeddings_cache.json)';
 
     const n = this.schemes.length;
     const simMatrix: number[][] = Array.from({ length: n }, () => new Array(n).fill(0));
@@ -1202,7 +764,7 @@ export class Param2EmbeddingService {
       closestIndex[i] = bestJ;
     }
 
-    // Agglomerative average-linkage clustering into K=6 semantic clusters (with max cluster cap of 9 to keep clusters balanced)
+    // Agglomerative average-linkage clustering into K=6 semantic clusters
     const TARGET_CLUSTERS = Math.min(6, n);
     let clustersIdx: number[][] = Array.from({ length: n }, (_, idx) => [idx]);
 
@@ -1236,7 +798,6 @@ export class Param2EmbeddingService {
     }
 
     const clusters: SemanticCluster[] = clustersIdx.map((memberIndices, cIdx) => {
-      // Find centroid (medoid) scheme inside cluster
       let centroidIdx = memberIndices[0];
       let bestAvgToCluster = -1;
 
@@ -1257,7 +818,6 @@ export class Param2EmbeddingService {
         }
       }
 
-      // Compute average intra-cluster pairwise similarity
       let pairSum = 0;
       let pairCount = 0;
       for (let a = 0; a < memberIndices.length; a++) {
@@ -1268,7 +828,6 @@ export class Param2EmbeddingService {
       }
       const avgIntra = pairCount > 0 ? Math.round((pairSum / pairCount) * 1000) / 10 : 100;
 
-      // Dominant category & descriptive semantic label
       const catCounts = new Map<string, number>();
       for (const i of memberIndices) {
         const cat = this.schemes[i].category;

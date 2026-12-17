@@ -83,7 +83,8 @@ app.post('/api/search', async (req: Request, res: Response) => {
     res.json(searchResult);
   } catch (error: unknown) {
     console.error('Search endpoint error:', error);
-    res.status(500).json({ error: error instanceof Error ? error.message : 'Internal search error' });
+    const msg = error instanceof Error ? error.message : 'Live Param 2 API unavailable — try one of the pre-cached example queries below.';
+    res.status(503).json({ error: msg });
   }
 });
 
@@ -94,11 +95,11 @@ app.get('/api/model-status', (req: Request, res: Response) => {
     res.json({
       ...config,
       serverTime: new Date().toISOString(),
-      provider: "BharatGen (IIT Bombay / AIKosh / DST India)",
-      embeddingModel: "Param2-Embedding-1.4B",
+      provider: "BharatGen (Built for BharatGen Embeddathon 2026)",
+      embeddingModel: "param2-embedding",
       architecture: "Dense 2048-dimensional Cosine Vector Space",
       languagesSupported: 22,
-      complianceNote: "STRICT COMPLIANCE: 0 LLMs, 0 External AI APIs, exclusively Param 2 Embedding REST API"
+      complianceNote: "STRICT COMPLIANCE: 0 LLMs, 0 External AI APIs, exclusively BharatGen Param 2 Embedding REST API"
     });
   } catch (error: unknown) {
     res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to fetch model status' });

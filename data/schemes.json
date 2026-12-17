@@ -19,6 +19,12 @@
       "Active Mobile number for OTP verification"
     ],
     "official_portal": "https://pmkisan.gov.in",
+    "last_verified": "2026-12-17",
+    "summaries": {
+      "hi": "पात्र किसान परिवारों को प्रति वर्ष ₹6,000 की प्रत्यक्ष आय सहायता ₹2,000 की तीन समान किस्तों में सीधे बैंक खाते में डीबीटी द्वारा मिलती है, जिससे कृषि बीज और खाद खरीदने में मदद होती है।",
+      "gu": "પાત્ર ખેડૂત પરિવારોને વાર્ષિક ₹6,000 ની સીધી આવક સહાય ₹2,000 ના ત્રણ સમાન હપ્તામાં ડીબીટી દ્વારા સીધા બેંક ખાતામાં મળે છે, જે બિયારણ અને ખાતર ખરીદવામાં મદદ કરે છે.",
+      "ta": "தகுதியுள்ள விவசாய குடும்பங்களுக்கு ஆண்டுக்கு ₹6,000 நேரடி வருமான உதவி ₹2,000 வீதம் மூன்று தவணைகளாக வங்கி கணக்கில் செலுத்தப்படுகிறது, இது விதை மற்றும் உரங்கள் வாங்க உதவுகிறது."
+    },
     "indexing_text": "PM-KISAN Pradhan Mantri Kisan Samman Nidhi provides financial support and direct income transfer of 6000 rupees annually in three instalments to small and marginal farmers for purchasing agricultural inputs like seeds, fertilizers, pesticides, kheti kisan assistance, fertilizer purchase, and domestic needs."
   },
   {
@@ -43,6 +49,12 @@
       "Passport size photographs"
     ],
     "official_portal": "https://www.mudra.org.in",
+    "last_verified": "2026-12-17",
+    "summaries": {
+      "hi": "छोटे व्यापारियों, दुकानदारों और उद्यमियों को बिना किसी गारंटी के ₹10 लाख (तरुण प्लस में ₹20 लाख तक) तक का व्यावसायिक ऋण शिशु, किशोर और तरुण श्रेणियों में आसान ब्याज दर पर मिलता है।",
+      "gu": "નાના વેપારીઓ, દુકાનદારો અને કારીગરોને કોઈપણ ગેરંટી વગર ₹10 લાખ (તરુણ પ્લસ હેઠળ ₹20 લાખ સુધી) સુધીની બિઝનેસ લોન શિશુ, કિશોર અને તરુણ શ્રેણીઓમાં ઉપલબ્ધ છે.",
+      "ta": "சிறு வணிகர்கள், கடைக்காரர்கள் மற்றும் கைவினைஞர்களுக்கு எந்தவித பிணையமும் இன்றி ₹10 லட்சம் வரை (தருண் பிளஸ் கீழ் ₹20 லட்சம் வரை) சிசு, கிஷோர், தருண் பிரிவுகளில் குறைந்த வட்டியில் கடன் வழங்கப்படுகிறது."
+    },
     "indexing_text": "Pradhan Mantri Mudra Yojana PMMY offers collateral-free business loans, vyapar rin, small enterprise financing, working capital, machinery purchase, and startup capital up to 10 lakh or 20 lakh rupees for shops, small industries, traders, and artisans under Shishu, Kishore, and Tarun categories."
   },
   {
@@ -65,6 +77,12 @@
       "SECC confirmation or PM-JAY family ID"
     ],
     "official_portal": "https://pmjay.gov.in",
+    "last_verified": "2026-12-17",
+    "summaries": {
+      "hi": "पात्र गरीब और कम आय वाले परिवारों तथा 70 वर्ष से अधिक आयु के वरिष्ठ नागरिकों को अस्पताल में भर्ती होने और सर्जरी के लिए प्रति परिवार प्रति वर्ष ₹5,00,000 तक का कैशलेस स्वास्थ्य बीमा मिलता है।",
+      "gu": "પાત્ર ગરીબ પરિવારો અને 70 વર્ષથી વધુ ઉંમરના વરિષ્ઠ નાગરિકોને હોસ્પિટલમાં દાખલ થવા અને સર્જરી માટે પરિવાર દીઠ વાર્ષિક ₹5,00,000 સુધીની કેશલેસ સારવાર અને સ્વાસ્થ્ય વીમો મળે છે.",
+      "ta": "தகுதியான ஏழைக் குடும்பங்களுக்கும் 70 வயதுக்கு மேற்பட்ட முதியவர்களுக்கும் மருத்துவமனை சிகிச்சை மற்றும் அறுவை சிகிச்சைகளுக்காக ஆண்டுக்கு ₹5,00,000 வரை பணமில்லா இலவச மருத்துவக் காப்பீடு வழங்கப்படுகிறது."
+    },
     "indexing_text": "Ayushman Bharat PMJAY Jan Arogya Yojana gives cashless hospital treatment up to 5 lakh rupees health insurance medical coverage for poor families and elderly citizens for surgeries, intensive care, oncology, cardiology, hospitalization, and emergency health treatments."
   },
   {
@@ -75,7 +93,7 @@
     "category": "Housing & Women",
     "target_group": "Parents and legal guardians of girl children under the age of 10 years",
     "citizen_need": "Parents seeking a secure, sovereign-guaranteed, high-interest savings fund to finance their young daughter's university college education and marriage expenses.",
-    "benefit_summary": "High-interest government-backed small savings scheme (currently 8.2% annual compounding) with full EEE tax exemption under Section 80C, designed for the higher education and marriage of daughters.",
+    "benefit_summary": "High-interest government-backed small savings scheme (~8.2% p.a., subject to quarterly Ministry of Finance revision) with full EEE tax exemption under Section 80C, designed for the higher education and marriage of daughters.",
     "eligibility_criteria": [
       "Account can be opened by natural or legal guardian in the name of a girl child from her birth till she attains 10 years of age.",
       "Maximum of two accounts permitted per family (except in case of triplets/twins).",
@@ -88,6 +106,12 @@
       "Recent passport-sized photographs of parent and girl child"
     ],
     "official_portal": "https://www.indiapost.gov.in",
+    "last_verified": "2026-12-17",
+    "summaries": {
+      "hi": "10 वर्ष से कम आयु की बेटियों के लिए उच्च-ब्याज (~8.2% वार्षिक, वित्त मंत्रालय की त्रैमासिक समीक्षा अनुसार) और ईईई कर-मुक्त बचत योजना, जो उच्च शिक्षा और विवाह हेतु सुरक्षित निधि बनाती है।",
+      "gu": "10 વર્ષથી ઓછી ઉંમરની દીકરીઓ માટે ઉચ્ચ વ્યાજ (~8.2% વાર્ષિક, નાણા મંત્રાલયની ત્રિમાસિક સમીક્ષા મુજબ) અને કરમુક્ત બચત યોજના, જે ઉચ્ચ શિક્ષણ અને લગ્ન માટે સલામત ભંડોળ પૂરું પાડે છે.",
+      "ta": "10 வயதுக்குட்பட்ட பெண் குழந்தைகளின் உயர்கல்வி மற்றும் திருமணத்திற்காக பெற்றோர்களால் தொடங்கப்படும் உயர் வட்டி (~8.2% ஆண்டுதோறும், நிதி அமைச்சகத்தின் மாற்றங்களுக்கு உட்பட்டது) மற்றும் வரிவிலக்கு அளிக்கும் சிறுசேமிப்பு திட்டம்."
+    },
     "indexing_text": "Sukanya Samriddhi Yojana SSY beti bachao beti padhao savings scheme for girl child higher education, university college fees, and marriage fund with highest interest rate, sovereign safety, and tax benefits for daughters under 10 years."
   },
   {
@@ -273,6 +297,12 @@
       "Consent letter for Aadhaar authentication"
     ],
     "official_portal": "https://pmayg.nic.in",
+    "last_verified": "2026-12-17",
+    "summaries": {
+      "hi": "ग्रामीण क्षेत्रों में बेघर और कच्चे मकानों में रहने वाले गरीब परिवारों को पक्का मकान बनाने हेतु मैदानी क्षेत्रों में ₹1,20,000 तथा पहाड़ी क्षेत्रों में ₹1,30,000 की सीधी सहायता, मनरेगा मजदूरी और शौचालय अनुदान दिया जाता है।",
+      "gu": "ગામડાઓમાં કાચા મકાનોમાં રહેતા બેઘર ગરીબ પરિવારોને પાકું મકાન બનાવવા માટે મેદાની વિસ્તારોમાં ₹1,20,000 અને પહાડી વિસ્તારોમાં ₹1,30,000 ની સીધી સરકારી સહાય અને શૌચાલય અનુદાન મળે છે.",
+      "ta": "கிராமப்புறங்களில் தகுதியுள்ள ஏழை எளிய குடும்பங்களுக்கு நிரந்தர கான்கிரீட் வீடு கட்ட சமவெளிப் பகுதிகளில் ₹1,20,000 மற்றும் மலைப் பகுதிகளில் ₹1,30,000 நேரடி நிதி உதவி மற்றும் கழிப்பறை மானியம் வழங்கப்படுகிறது."
+    },
     "indexing_text": "PMAY Gramin rural housing scheme offers 120000 rupees direct cash grant to build pucca brick house in villages for homeless rural poor families, including toilet construction and MGNREGA labour wages."
   },
   {
@@ -479,15 +509,17 @@
     "id": "mahila-samman-savings",
     "title": "Mahila Samman Savings Certificate (MSSC)",
     "hindi_title": "महिला सम्मान बचत प्रमाण पत्र",
+    "status": "Closed to new deposits (after 31 Mar 2025)",
+    "last_verified": "2026-12-17",
     "ministry": "Ministry of Finance",
     "category": "Housing & Women",
     "target_group": "Women of all age groups and minor girls through their legal guardians",
     "citizen_need": "Women wanting a safe, guaranteed high-return short-term deposit in a post office or bank to grow their personal savings without stock market risk.",
-    "benefit_summary": "Two-year fixed deposit savings scheme offering an attractive 7.5% per annum fixed interest rate compounded quarterly, with partial withdrawal option of up to 40% after one year.",
+    "benefit_summary": "Two-year fixed deposit savings scheme offering ~7.5% per annum fixed interest compounded quarterly (closed to new deposits after 31 March 2025; existing deposits mature normally), with partial withdrawal option of up to 40% after one year.",
     "eligibility_criteria": [
       "Can be opened by a woman for herself or by guardian on behalf of a minor girl.",
       "Maximum deposit limit of ₹2,00,000 with tenure of 2 years.",
-      "Tenure matures in 2 years from date of opening."
+      "Tenure matures in 2 years from date of opening (scheme window closed for new accounts after 31 March 2025)."
     ],
     "documents_required": [
       "Application Form available at Post Office or authorized banks",

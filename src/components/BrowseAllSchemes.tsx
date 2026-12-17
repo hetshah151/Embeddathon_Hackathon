@@ -328,9 +328,16 @@ export const BrowseAllSchemes: React.FC<BrowseAllSchemesProps> = ({ schemes, onS
                   <div>
                     {/* Meta */}
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D95D24] dark:text-[#E86A33] bg-[#FFF7ED] dark:bg-[#2C1D16] px-2 py-0.5 rounded border border-[#FFEDD5] dark:border-[#422415]">
-                        {scheme.category}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#D95D24] dark:text-[#E86A33] bg-[#FFF7ED] dark:bg-[#2C1D16] px-2 py-0.5 rounded border border-[#FFEDD5] dark:border-[#422415]">
+                          {scheme.category}
+                        </span>
+                        {scheme.status && (
+                          <span className="text-[10px] font-bold text-[#B91C1C] dark:text-[#F87171] bg-[#FEF2F2] dark:bg-[#2C1A1A] px-2 py-0.5 rounded-full border border-[#FECACA] dark:border-[#522525]">
+                            ● {scheme.status}
+                          </span>
+                        )}
+                      </div>
                       <span className="text-[11px] text-[#71717A] dark:text-[#A1A1AA] flex items-center space-x-1 truncate max-w-[200px]">
                         <Building2 className="w-3 h-3" />
                         <span className="truncate">{scheme.ministry}</span>

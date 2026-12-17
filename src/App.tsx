@@ -9,7 +9,7 @@ import { ModelAuditTab } from './components/ModelAuditTab.tsx';
 import { Footer } from './components/Footer.tsx';
 import { BenefitPacketDrawer } from './components/BenefitPacketDrawer.tsx';
 import type { Scheme, SearchResultItem, SearchResponse, ExecutionMode } from './types/scheme.ts';
-import { Sparkles, Clock, Globe2, ShieldCheck, ArrowRight, HelpCircle, Database } from 'lucide-react';
+import { Sparkles, Clock, Globe2, ShieldCheck, ArrowRight, HelpCircle, Database, AlertCircle } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('welcome');
@@ -19,7 +19,8 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [searchResponse, setSearchResponse] = useState<SearchResponse | null>(null);
   const [allSchemes, setAllSchemes] = useState<Scheme[]>([]);
-  const [executionMode, setExecutionMode] = useState<ExecutionMode>('fallback_mode');
+  const [executionMode, setExecutionMode] = useState<ExecutionMode>('cached_live_param2');
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [dimensions, setDimensions] = useState(2048);
   const [liveIndexedCount, setLiveIndexedCount] = useState(0);
   const [isReindexing, setIsReindexing] = useState(false);
@@ -106,6 +107,7 @@ export default function App() {
   const executeSearch = async (searchQuery: string, category = selectedCategory) => {
     if (!searchQuery.trim()) return;
     setIsLoading(true);
+    setSearchError(null);
 
     try {
       const res = await fetch('/api/search', {
@@ -120,15 +122,20 @@ export default function App() {
       if (res.ok) {
         const data: SearchResponse = await res.json();
         setSearchResponse(data);
+        setSearchError(null);
         setExecutionMode(data.executionMode);
         if (data.modelInfo?.embeddingDimensions) {
           setDimensions(data.modelInfo.embeddingDimensions);
         }
       } else {
-        console.error('Search request failed with status:', res.status);
+        const errJson = await res.json().catch(() => ({}));
+        const msg = errJson?.error || 'Live Param 2 API unavailable — try one of the pre-cached example queries below.';
+        setSearchError(msg);
+        setSearchResponse(null);
       }
-    } catch (err) {
-      console.error('Search network error:', err);
+    } catch {
+      setSearchError('Live Param 2 API unavailable — try one of the pre-cached example queries below.');
+      setSearchResponse(null);
     } finally {
       setIsLoading(false);
     }
@@ -253,6 +260,40 @@ export default function App() {
                     <p className="text-xs text-[#71717A] dark:text-[#A1A1AA]">
                       Evaluating 2048-dimensional cosine similarity across 35 official schemes
                     </p>
+                  </div>
+                ) : searchError ? (
+                  <div className="bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#F59E0B]/50 dark:border-[#F59E0B]/40 rounded-2xl p-6 sm:p-8 text-center shadow-xs transition-colors">
+                    <div className="w-12 h-12 rounded-2xl bg-[#FFFBEB] dark:bg-[#2C2114] border border-[#FDE68A] dark:border-[#523B19] flex items-center justify-center mx-auto mb-3">
+                      <AlertCircle className="w-6 h-6 text-[#B45309] dark:text-[#FBBF24]" />
+                    </div>
+                    <h3 className="text-base sm:text-lg font-bold text-[#18181B] dark:text-[#F4F4F5] max-w-xl mx-auto mb-2">
+                      Live Param 2 API unavailable — try one of the pre-cached example queries below.
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#52525B] dark:text-[#A1A1AA] max-w-xl mx-auto leading-relaxed mb-5">
+                      To preserve integrity, YojanaSetu never fabricates synthetic vectors. Tap any verified pre-cached query to run real 2048d vector cosine retrieval:
+                    </p>
+                    <div className="flex flex-wrap items-center justify-center gap-2 max-w-2xl mx-auto">
+                      {[
+                        { lang: 'Hindi', q: 'मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद चाहिए' },
+                        { lang: 'Gujarati', q: 'મારે નાની દુકાન કે વેપાર શરૂ કરવા વગર ગેરંટી લોન જોઈએ છે' },
+                        { lang: 'Tamil', q: 'ஏழை குடும்பத்திற்கு அரசு மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை' },
+                        { lang: 'Marathi', q: 'घराच्या छतावर सोलर पॅनेल बसवून 300 युनिट मोफत वीज' },
+                        { lang: 'Hinglish', q: 'meri beti ki higher education aur shaadi ke liye saving scheme' }
+                      ].map((item, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => {
+                            setQuery(item.q);
+                            executeSearch(item.q, 'All');
+                          }}
+                          className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF9F6] dark:bg-[#16181B] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D95D24] dark:hover:border-[#E86A33] text-[#18181B] dark:text-[#F4F4F5] transition-colors cursor-pointer"
+                        >
+                          <span className="font-bold text-[#D95D24] dark:text-[#E86A33] mr-1">{item.lang}:</span>
+                          <span>"{item.q}"</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 ) : searchResponse ? (
                   <div className="space-y-4">

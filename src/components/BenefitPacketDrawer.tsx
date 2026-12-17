@@ -330,6 +330,11 @@ export const BenefitPacketDrawer: React.FC<BenefitPacketDrawerProps> = ({
                             <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#FFF7ED] dark:bg-[#2C1D16] text-[#D95D24] dark:text-[#E86A33] border border-[#FFEDD5] dark:border-[#422415]">
                               {s.category}
                             </span>
+                            {s.status && (
+                              <span className="text-[10px] font-bold text-[#B91C1C] dark:text-[#F87171] bg-[#FEF2F2] dark:bg-[#2C1A1A] border border-[#FECACA] dark:border-[#522525] px-1.5 py-0.5 rounded-full">
+                                ● {s.status}
+                              </span>
+                            )}
                           </div>
 
                           {highlights.length > 0 && (
