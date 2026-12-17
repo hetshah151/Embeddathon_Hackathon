@@ -82,9 +82,13 @@ app.post('/api/search', async (req: Request, res: Response) => {
     const searchResult = await param2Service.search(query.trim(), category);
     res.json(searchResult);
   } catch (error: unknown) {
-    console.error('Search endpoint error:', error);
     const msg = error instanceof Error ? error.message : 'Live Param 2 API unavailable — try one of the pre-cached example queries below.';
-    res.status(503).json({ error: msg });
+    if (msg.includes('Live Param 2 API unavailable')) {
+      console.warn('Search notice (offline/uncached query):', msg);
+      return res.status(200).json({ unavailable: true, error: msg });
+    }
+    console.error('Search endpoint error:', error);
+    res.status(500).json({ error: msg });
   }
 });
 

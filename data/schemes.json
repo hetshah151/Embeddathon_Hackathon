@@ -93,7 +93,7 @@
     "category": "Housing & Women",
     "target_group": "Parents and legal guardians of girl children under the age of 10 years",
     "citizen_need": "Parents seeking a secure, sovereign-guaranteed, high-interest savings fund to finance their young daughter's university college education and marriage expenses.",
-    "benefit_summary": "High-interest government-backed small savings scheme (~8.2% p.a., subject to quarterly Ministry of Finance revision) with full EEE tax exemption under Section 80C, designed for the higher education and marriage of daughters.",
+    "benefit_summary": "High-interest government-backed small savings scheme (~8.2% p.a., subject to quarterly revision by the Ministry of Finance) with full EEE tax exemption under Section 80C, designed for the higher education and marriage of daughters.",
     "eligibility_criteria": [
       "Account can be opened by natural or legal guardian in the name of a girl child from her birth till she attains 10 years of age.",
       "Maximum of two accounts permitted per family (except in case of triplets/twins).",
@@ -135,7 +135,8 @@
       "Bank Account details linked to mobile"
     ],
     "official_portal": "https://pmsvanidhi.mohua.gov.in",
-    "indexing_text": "PM SVANidhi provides working capital collateral-free loans for street vendors, roadside thela carts, fruit vegetable sellers, tea stalls, and hawkers starting from 10000 to 50000 rupees with interest subsidy and digital cashback."
+    "indexing_text": "PM SVANidhi provides working capital collateral-free loans for street vendors, roadside thela carts, fruit vegetable sellers, tea stalls, and hawkers starting from 10000 to 50000 rupees with interest subsidy and digital cashback.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "stand-up-india",
@@ -159,7 +160,8 @@
       "PAN Card and bank statements"
     ],
     "official_portal": "https://www.standupmitra.in",
-    "indexing_text": "Stand-Up India scheme facilitates bank loans from 10 lakh to 1 crore rupees for women entrepreneurs and SC ST founders to start new greenfield factories, business enterprises, trading companies, or services businesses."
+    "indexing_text": "Stand-Up India scheme facilitates bank loans from 10 lakh to 1 crore rupees for women entrepreneurs and SC ST founders to start new greenfield factories, business enterprises, trading companies, or services businesses.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-surya-ghar",
@@ -182,7 +184,8 @@
       "Photograph of the rooftop area"
     ],
     "official_portal": "https://pmsuryaghar.gov.in",
-    "indexing_text": "PM Surya Ghar Muft Bijli Yojana provides solar rooftop panel government subsidy up to 78000 rupees to get 300 units free electricity per month, solar power installation, reducing DISCOM electricity bills for domestic residential homeowners."
+    "indexing_text": "PM Surya Ghar Muft Bijli Yojana provides solar rooftop panel government subsidy up to 78000 rupees to get 300 units free electricity per month, solar power installation, reducing DISCOM electricity bills for domestic residential homeowners.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "nsp-post-matric-scholarship",
@@ -206,7 +209,8 @@
       "Aadhaar Card and Student Bank Passbook"
     ],
     "official_portal": "https://scholarships.gov.in",
-    "indexing_text": "NSP Post Matric Scholarship provides college fee reimbursement, chhatravritti, hostel maintenance allowance, and financial assistance for SC ST OBC students studying in polytechnic, engineering, medical, graduation, and post graduation."
+    "indexing_text": "NSP Post Matric Scholarship provides college fee reimbursement, chhatravritti, hostel maintenance allowance, and financial assistance for SC ST OBC students studying in polytechnic, engineering, medical, graduation, and post graduation.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "lakhpati-didi",
@@ -228,7 +232,8 @@
       "Ration Card"
     ],
     "official_portal": "https://nrlm.gov.in",
-    "indexing_text": "Lakhpati Didi initiative trains and empowers rural self help group SHG women mahila mandal to earn one lakh rupees annually through micro-enterprises, poultry farming, food processing, handicrafts, drone piloting, and small businesses."
+    "indexing_text": "Lakhpati Didi initiative trains and empowers rural self help group SHG women mahila mandal to earn one lakh rupees annually through micro-enterprises, poultry farming, food processing, handicrafts, drone piloting, and small businesses.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-vishwakarma",
@@ -238,7 +243,7 @@
     "category": "Business & Loans",
     "target_group": "Traditional artisans and craftspeople working with their hands and tools across 18 trades",
     "citizen_need": "Traditional carpenters, blacksmiths, potters, barbers, tailors, sculptors, and cobblers needing modern toolkits and cheap loans to upgrade their trade without collateral.",
-    "benefit_summary": "Collateral-free enterprise loan up to ₹3 Lakhs (₹1 Lakh in first tranche, ₹2 Lakh in second tranche) at a concessional interest rate of 5%, modern tool-kit incentive of ₹15,000, basic & advanced skill training with ₹500/day stipend, and digital transaction incentives.",
+    "benefit_summary": "Collateral-free enterprise loan up to ₹3 Lakhs (₹1 Lakh in first tranche, ₹2 Lakh in second tranche) at a concessional interest rate (~5% p.a., subject to govt subvention), modern tool-kit incentive of ₹15,000, basic & advanced skill training with ₹500/day stipend, and digital transaction incentives.",
     "eligibility_criteria": [
       "Practicing artisan or craftsperson working with tools in one of the 18 recognized traditional trades (carpenter, blacksmith, goldsmith, potter, cobbler, tailor, mason, barber, garland maker, washerman, etc.).",
       "Minimum age of 18 years on date of application.",
@@ -251,7 +256,8 @@
       "Ration Card / Family details"
     ],
     "official_portal": "https://pmvishwakarma.gov.in",
-    "indexing_text": "PM Vishwakarma provides 15000 toolkit voucher, skill training with daily stipend, and 3 lakh loan at 5 percent interest for traditional artisans, carpenters, lohar, badhai, sunar, darzi tailors, potters kumhar, sculptors, and barbers."
+    "indexing_text": "PM Vishwakarma provides 15000 toolkit voucher, skill training with daily stipend, and 3 lakh loan at 5 percent interest for traditional artisans, carpenters, lohar, badhai, sunar, darzi tailors, potters kumhar, sculptors, and barbers.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pmay-urban",
@@ -275,7 +281,8 @@
       "Affidavit affirming non-possession of pucca house"
     ],
     "official_portal": "https://pmay-urban.gov.in",
-    "indexing_text": "Pradhan Mantri Awas Yojana PMAY Urban provides government subsidy and financial assistance to construct or buy pucca home, ghar makan subsidy for urban poor families, middle class housing loan interest subsidy."
+    "indexing_text": "Pradhan Mantri Awas Yojana PMAY Urban provides government subsidy and financial assistance to construct or buy pucca home, ghar makan subsidy for urban poor families, middle class housing loan interest subsidy.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pmay-gramin",
@@ -325,7 +332,8 @@
       "Bank Account details (IFSC code and account number)"
     ],
     "official_portal": "https://www.pmuy.gov.in",
-    "indexing_text": "Pradhan Mantri Ujjwala Yojana PMUY provides free LPG gas cylinder connection, chulha stove, and 300 rupees gas subsidy per cylinder for poor women to promote clean cooking fuel without smoke pollution."
+    "indexing_text": "Pradhan Mantri Ujjwala Yojana PMUY provides free LPG gas cylinder connection, chulha stove, and 300 rupees gas subsidy per cylinder for poor women to promote clean cooking fuel without smoke pollution.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "atal-pension-yojana",
@@ -347,7 +355,8 @@
       "Nominee details and mobile number"
     ],
     "official_portal": "https://www.npscra.nsdl.co.in",
-    "indexing_text": "Atal Pension Yojana APY offers guaranteed monthly retirement pension of 1000 to 5000 rupees after age 60 for unorganized workers, daily wage labourers, drivers, maids, domestic workers, and private employees."
+    "indexing_text": "Atal Pension Yojana APY offers guaranteed monthly retirement pension of 1000 to 5000 rupees after age 60 for unorganized workers, daily wage labourers, drivers, maids, domestic workers, and private employees.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pmfby-crop-insurance",
@@ -369,7 +378,8 @@
       "Aadhaar Card"
     ],
     "official_portal": "https://pmfby.gov.in",
-    "indexing_text": "PMFBY Pradhan Mantri Fasal Bima Yojana covers crop failure, flood damage, drought loss, insect attack, unseasonal rain compensation, and agriculture insurance claim for farmers with lowest premium."
+    "indexing_text": "PMFBY Pradhan Mantri Fasal Bima Yojana covers crop failure, flood damage, drought loss, insect attack, unseasonal rain compensation, and agriculture insurance claim for farmers with lowest premium.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "kisan-credit-card",
@@ -379,7 +389,7 @@
     "category": "Agriculture",
     "target_group": "Farmers, sharecroppers, tenant farmers, dairy farmers, and fisheries cultivators",
     "citizen_need": "Farmers trapped in predatory local debt who need flexible, low-cost institutional bank credit for crops, seeds, fertilizer, tractors, and dairy cattle.",
-    "benefit_summary": "Revolving credit line up to ₹3 Lakhs at a concessional effective interest rate of 4% per annum (standard 7% minus 3% prompt repayment incentive) to finance crop cultivation, post-harvest expenses, cattle feed, and farm equipment.",
+    "benefit_summary": "Revolving credit line up to ₹3 Lakhs at a concessional effective interest rate (~4% p.a., subject to prompt repayment & quarterly/annual govt subvention norms) to finance crop cultivation, post-harvest expenses, cattle feed, and farm equipment.",
     "eligibility_criteria": [
       "All farmers - individual or joint borrowers who are owner cultivators.",
       "Tenant farmers, oral lessees, and sharecroppers.",
@@ -393,7 +403,8 @@
       "No-due certificate from other banks in the operational area"
     ],
     "official_portal": "https://www.myscheme.gov.in/schemes/kcc",
-    "indexing_text": "Kisan Credit Card KCC scheme provides cheap agricultural loans at 4 percent interest rate for crop cultivation expenses, fertilizer seed purchase, tractor maintenance, dairy farming, poultry, and fish farming."
+    "indexing_text": "Kisan Credit Card KCC scheme provides cheap agricultural loans at 4 percent interest rate for crop cultivation expenses, fertilizer seed purchase, tractor maintenance, dairy farming, poultry, and fish farming.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pmegp-loan-subsidy",
@@ -417,7 +428,8 @@
       "Rural area certificate (if unit is situated in village)"
     ],
     "official_portal": "https://www.kviconline.gov.in/pmegpeportal",
-    "indexing_text": "PMEGP Prime Minister Employment Generation Programme offers bank loan subsidy up to 35 percent for opening new factory, manufacturing workshop, flour mill, bakery, service business, or trading shop."
+    "indexing_text": "PMEGP Prime Minister Employment Generation Programme offers bank loan subsidy up to 35 percent for opening new factory, manufacturing workshop, flour mill, bakery, service business, or trading shop.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-matru-vandana",
@@ -440,7 +452,8 @@
       "Child Birth Certificate (for subsequent tranches)"
     ],
     "official_portal": "https://pmmvy.wcd.gov.in",
-    "indexing_text": "Pradhan Mantri Matru Vandana Yojana PMMVY provides cash financial assistance of 5000 to 6000 rupees directly to pregnant women and lactating mothers for nutrition, checkups, pregnancy diet, and institutional childbirth."
+    "indexing_text": "Pradhan Mantri Matru Vandana Yojana PMMVY provides cash financial assistance of 5000 to 6000 rupees directly to pregnant women and lactating mothers for nutrition, checkups, pregnancy diet, and institutional childbirth.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-matsya-sampada",
@@ -463,7 +476,8 @@
       "Bank Account details and Aadhaar"
     ],
     "official_portal": "https://pmmsy.dof.gov.in",
-    "indexing_text": "PM Matsya Sampada Yojana gives 40 to 60 percent government subsidy for fish farming, macchli palan, pond construction, shrimp aquaculture, biofloc tanks, motorized fishing boats, and cold storage vans."
+    "indexing_text": "PM Matsya Sampada Yojana gives 40 to 60 percent government subsidy for fish farming, macchli palan, pond construction, shrimp aquaculture, biofloc tanks, motorized fishing boats, and cold storage vans.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-poshan-mid-day-meal",
@@ -483,7 +497,8 @@
       "No external documentation needed from parents"
     ],
     "official_portal": "https://pmposhan.education.gov.in",
-    "indexing_text": "PM POSHAN Mid Day Meal scheme delivers free hot nutritious lunch food in government schools for primary and upper primary children, fighting child malnutrition and encouraging school attendance."
+    "indexing_text": "PM POSHAN Mid Day Meal scheme delivers free hot nutritious lunch food in government schools for primary and upper primary children, fighting child malnutrition and encouraging school attendance.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-jan-dhan-yojana",
@@ -503,7 +518,8 @@
       "Recent passport-size photograph"
     ],
     "official_portal": "https://pmjdy.gov.in",
-    "indexing_text": "Pradhan Mantri Jan Dhan Yojana PMJDY provides zero balance bank account, RuPay ATM debit card, 2 lakh accidental insurance, 10000 overdraft loan facility, and direct DBT subsidy transfer without minimum balance charge."
+    "indexing_text": "Pradhan Mantri Jan Dhan Yojana PMJDY provides zero balance bank account, RuPay ATM debit card, 2 lakh accidental insurance, 10000 overdraft loan facility, and direct DBT subsidy transfer without minimum balance charge.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "mahila-samman-savings",
@@ -515,7 +531,7 @@
     "category": "Housing & Women",
     "target_group": "Women of all age groups and minor girls through their legal guardians",
     "citizen_need": "Women wanting a safe, guaranteed high-return short-term deposit in a post office or bank to grow their personal savings without stock market risk.",
-    "benefit_summary": "Two-year fixed deposit savings scheme offering ~7.5% per annum fixed interest compounded quarterly (closed to new deposits after 31 March 2025; existing deposits mature normally), with partial withdrawal option of up to 40% after one year.",
+    "benefit_summary": "Two-year fixed deposit savings scheme (~7.5% p.a., subject to scheme terms; closed to new deposits after 31 March 2025; existing deposits mature normally), with partial withdrawal option of up to 40% after one year.",
     "eligibility_criteria": [
       "Can be opened by a woman for herself or by guardian on behalf of a minor girl.",
       "Maximum deposit limit of ₹2,00,000 with tenure of 2 years.",
@@ -550,7 +566,8 @@
       "Aadhaar Card and Bank Account details"
     ],
     "official_portal": "https://scholarships.gov.in",
-    "indexing_text": "Central Sector Scheme of Scholarship for College and University Students PM-USP gives 12000 to 20000 rupees yearly cash merit scholarship for 12th pass students with good marks to pay university college tuition fees."
+    "indexing_text": "Central Sector Scheme of Scholarship for College and University Students PM-USP gives 12000 to 20000 rupees yearly cash merit scholarship for 12th pass students with good marks to pay university college tuition fees.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "day-nrlm-ajeevika",
@@ -571,7 +588,8 @@
       "Village Organization (VO) recommendation"
     ],
     "official_portal": "https://aajeevika.gov.in",
-    "indexing_text": "DAY-NRLM National Rural Livelihoods Mission Aajeevika provides revolving funds, cheap bank loans, and livelihood subsidies for rural women self-help groups, mahila bachat gat, tailoring, farming, and dairy cooperatives."
+    "indexing_text": "DAY-NRLM National Rural Livelihoods Mission Aajeevika provides revolving funds, cheap bank loans, and livelihood subsidies for rural women self-help groups, mahila bachat gat, tailoring, farming, and dairy cooperatives.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "naps-apprenticeship",
@@ -593,7 +611,8 @@
       "Aadhaar-linked bank account for stipend DBT"
     ],
     "official_portal": "https://www.apprenticeshipindia.gov.in",
-    "indexing_text": "National Apprenticeship Promotion Scheme NAPS provides paid company internship, on the job technical skill training, and monthly stipend allowance for ITI, diploma, and college graduates to get industrial employment."
+    "indexing_text": "National Apprenticeship Promotion Scheme NAPS provides paid company internship, on the job technical skill training, and monthly stipend allowance for ITI, diploma, and college graduates to get industrial employment.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-krishi-sinchayee",
@@ -615,7 +634,8 @@
       "Electricity bill / water source certificate"
     ],
     "official_portal": "https://pmksy.gov.in",
-    "indexing_text": "PMKSY Pradhan Mantri Krishi Sinchayee Yojana provides drip irrigation subsidy, sprinkler systems, farm ponds, water harvesting, per drop more crop, saving water, and boosting agricultural crop yields for farmers."
+    "indexing_text": "PMKSY Pradhan Mantri Krishi Sinchayee Yojana provides drip irrigation subsidy, sprinkler systems, farm ponds, water harvesting, per drop more crop, saving water, and boosting agricultural crop yields for farmers.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pmkvy-skill-training",
@@ -636,7 +656,8 @@
       "Bank Account details"
     ],
     "official_portal": "https://www.pmkvyofficial.org",
-    "indexing_text": "PMKVY Pradhan Mantri Kaushal Vikas Yojana offers free skill training courses, NSDC government certificate, drone technology, IT software, mobile repair, nursing assistant, and job placement for unemployed youth."
+    "indexing_text": "PMKVY Pradhan Mantri Kaushal Vikas Yojana offers free skill training courses, NSDC government certificate, drone technology, IT software, mobile repair, nursing assistant, and job placement for unemployed youth.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-bjp-janaushadhi",
@@ -656,7 +677,8 @@
       "No identity or caste documents required for medicine purchase"
     ],
     "official_portal": "https://janaushadhi.gov.in",
-    "indexing_text": "PMBJP Pradhan Mantri Bhartiya Janaushadhi Pariyojana generic medicine store provides 50 to 90 percent cheaper medicines for diabetes, hypertension, blood pressure, cardiac, cancer, and daily medicines at Jan Aushadhi Kendra."
+    "indexing_text": "PMBJP Pradhan Mantri Bhartiya Janaushadhi Pariyojana generic medicine store provides 50 to 90 percent cheaper medicines for diabetes, hypertension, blood pressure, cardiac, cancer, and daily medicines at Jan Aushadhi Kendra.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-sym-pension",
@@ -678,7 +700,8 @@
       "Mobile number"
     ],
     "official_portal": "https://maandhan.in",
-    "indexing_text": "PM-SYM Pradhan Mantri Shram Yogi Maandhan scheme provides 3000 rupees monthly old age pension for unorganized workers, maid servants, rickshaw drivers, construction laborers, and agricultural laborers."
+    "indexing_text": "PM-SYM Pradhan Mantri Shram Yogi Maandhan scheme provides 3000 rupees monthly old age pension for unorganized workers, maid servants, rickshaw drivers, construction laborers, and agricultural laborers.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-kusum-solar-pump",
@@ -700,7 +723,8 @@
       "Consent for installing solar pump"
     ],
     "official_portal": "https://pmkusum.mnre.gov.in",
-    "indexing_text": "PM KUSUM solar pump yojana offers 60 percent government subsidy for farmers to install solar water pump, replacing expensive diesel pump, free daytime solar irrigation for agricultural farms."
+    "indexing_text": "PM KUSUM solar pump yojana offers 60 percent government subsidy for farmers to install solar water pump, replacing expensive diesel pump, free daytime solar irrigation for agricultural farms.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "rashtriya-vayoshri-yojana",
@@ -722,7 +746,8 @@
       "Medical assessment certificate by ALIMCO or government doctor"
     ],
     "official_portal": "https://socialjustice.gov.in/schemes/7",
-    "indexing_text": "Rashtriya Vayoshri Yojana RVY provides completely free wheelchairs, hearing aids, spectacles glasses, dentures, walkers, and artificial limbs for poor senior citizens aged 60 and above."
+    "indexing_text": "Rashtriya Vayoshri Yojana RVY provides completely free wheelchairs, hearing aids, spectacles glasses, dentures, walkers, and artificial limbs for poor senior citizens aged 60 and above.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "svamitva-property-card",
@@ -743,7 +768,8 @@
       "Mobile number for Property Card SMS download"
     ],
     "official_portal": "https://svamitva.nic.in",
-    "indexing_text": "SVAMITVA Yojana provides official property cards, sampatti patra, drone village land survey, legal title deeds for rural homes to get bank loans and resolve village boundary land disputes."
+    "indexing_text": "SVAMITVA Yojana provides official property cards, sampatti patra, drone village land survey, legal title deeds for rural homes to get bank loans and resolve village boundary land disputes.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "samagra-shiksha-kgbv",
@@ -765,7 +791,8 @@
       "Previous school leaving transfer certificate (if applicable)"
     ],
     "official_portal": "https://samagra.education.gov.in",
-    "indexing_text": "Kasturba Gandhi Balika Vidyalaya KGBV provides completely free residential boarding school, hostel accommodation, uniforms, books, and education up to 12th class for poor and backward girls."
+    "indexing_text": "Kasturba Gandhi Balika Vidyalaya KGBV provides completely free residential boarding school, hostel accommodation, uniforms, books, and education up to 12th class for poor and backward girls.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "pm-handloom-weavers",
@@ -787,7 +814,8 @@
       "Passport size photographs"
     ],
     "official_portal": "https://handlooms.nic.in",
-    "indexing_text": "National Handloom Weavers Scheme provides Weaver Credit Card loan up to 2 lakh with 7 percent interest subsidy, 20 percent yarn subsidy, modern loom machinery grant, and marketing support for traditional weavers."
+    "indexing_text": "National Handloom Weavers Scheme provides Weaver Credit Card loan up to 2 lakh with 7 percent interest subsidy, 20 percent yarn subsidy, modern loom machinery grant, and marketing support for traditional weavers.",
+    "last_verified": "2026-12-17"
   },
   {
     "id": "one-station-one-product",
@@ -808,6 +836,7 @@
       "Sample / photo of indigenous craft or local product"
     ],
     "official_portal": "https://indianrailways.gov.in",
-    "indexing_text": "One Station One Product OSOP scheme provides subsidized railway station display stalls for local artisans, potters, tribal craftspeople, and food producers to sell directly to train passengers for 1000 rupees fee."
+    "indexing_text": "One Station One Product OSOP scheme provides subsidized railway station display stalls for local artisans, potters, tribal craftspeople, and food producers to sell directly to train passengers for 1000 rupees fee.",
+    "last_verified": "2026-12-17"
   }
 ]

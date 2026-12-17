@@ -161,26 +161,40 @@ export const SahayakChat: React.FC<SahayakChatProps> = ({
         throw new Error(`Search failed (${res.status})`);
       }
 
-      const data: SearchResponse = await res.json();
-      if (onSyncMode) {
-        onSyncMode(data.executionMode, data.modelInfo?.embeddingDimensions);
+      const data = await res.json();
+      if (data?.unavailable) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `err-${Date.now()}`,
+            role: 'assistant',
+            kind: 'error',
+            message: data.error || 'Live Param 2 API unavailable — try one of the pre-cached example queries below.'
+          }
+        ]);
+        return;
       }
 
-      const topMatch = data.results[0];
-      const isLowConf = Boolean(data.lowConfidence || !topMatch || topMatch.similarity < 0.42);
+      const typedData = data as SearchResponse;
+      if (onSyncMode) {
+        onSyncMode(typedData.executionMode, typedData.modelInfo?.embeddingDimensions);
+      }
+
+      const topMatch = typedData.results[0];
+      const isLowConf = Boolean(typedData.lowConfidence || !topMatch || topMatch.similarity < 0.42);
 
       const assistantMsg: ChatMessage = isLowConf
         ? {
             id: `bot-${Date.now()}`,
             role: 'assistant',
             kind: 'low_confidence',
-            response: data
+            response: typedData
           }
         : {
             id: `bot-${Date.now()}`,
             role: 'assistant',
             kind: 'match',
-            response: data,
+            response: typedData,
             usedActions: []
           };
 
@@ -468,6 +482,11 @@ export const SahayakChat: React.FC<SahayakChatProps> = ({
                           <span className="font-bold text-[#D95D24] dark:text-[#E86A33]">Rank #1 Match</span>
                           <span aria-hidden="true">·</span>
                           <span>{top.category}</span>
+                          {top.status && (
+                            <span className="inline-flex items-center space-x-1 text-[10px] font-bold text-[#B91C1C] dark:text-[#F87171] bg-[#FEF2F2] dark:bg-[#2C1A1A] px-2 py-0.5 rounded-full border border-[#FECACA] dark:border-[#522525]">
+                              <span>{top.status}</span>
+                            </span>
+                          )}
                         </div>
                         <h2 className="text-sm sm:text-base font-bold text-[#18181B] dark:text-[#F4F4F5] leading-snug">
                           {top.title}

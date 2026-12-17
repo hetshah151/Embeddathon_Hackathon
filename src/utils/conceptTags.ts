@@ -29,7 +29,7 @@ const CURATED_CONCEPT_TAGS: Record<string, string[]> = {
   ],
   'sukanya-samriddhi-yojana': [
     'Girl Child Savings',
-    '8.2% High Interest',
+    '~8.2% p.a. (Subject to Revision)',
     'Triple Tax Exemption (EEE)',
     'Higher Studies & Marriage'
   ],
@@ -136,8 +136,8 @@ const CURATED_CONCEPT_TAGS: Record<string, string[]> = {
     'Direct DBT Delivery'
   ],
   'mahila-samman-savings': [
-    'Women & Girl Investors',
-    '7.5% Guaranteed Interest',
+    'Closed to New Deposits',
+    '~7.5% p.a. (Existing Only)',
     '2-Year Fixed Deposit',
     'Partial Withdrawal Option'
   ],

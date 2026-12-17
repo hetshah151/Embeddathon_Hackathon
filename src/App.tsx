@@ -120,12 +120,17 @@ export default function App() {
       });
 
       if (res.ok) {
-        const data: SearchResponse = await res.json();
-        setSearchResponse(data);
-        setSearchError(null);
-        setExecutionMode(data.executionMode);
-        if (data.modelInfo?.embeddingDimensions) {
-          setDimensions(data.modelInfo.embeddingDimensions);
+        const data = await res.json();
+        if (data?.unavailable) {
+          setSearchError(data.error || 'Live Param 2 API unavailable — try one of the pre-cached example queries below.');
+          setSearchResponse(null);
+        } else {
+          setSearchResponse(data as SearchResponse);
+          setSearchError(null);
+          setExecutionMode(data.executionMode);
+          if (data.modelInfo?.embeddingDimensions) {
+            setDimensions(data.modelInfo.embeddingDimensions);
+          }
         }
       } else {
         const errJson = await res.json().catch(() => ({}));
@@ -276,11 +281,11 @@ export default function App() {
                     </p>
                     <div className="flex flex-wrap items-center justify-center gap-2 max-w-2xl mx-auto">
                       {[
-                        { lang: 'Hindi', q: 'मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद चाहिए' },
-                        { lang: 'Gujarati', q: 'મારે નાની દુકાન કે વેપાર શરૂ કરવા વગર ગેરંટી લોન જોઈએ છે' },
-                        { lang: 'Tamil', q: 'ஏழை குடும்பத்திற்கு அரசு மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை' },
-                        { lang: 'Marathi', q: 'घराच्या छतावर सोलर पॅनेल बसवून 300 युनिट मोफत वीज' },
-                        { lang: 'Hinglish', q: 'meri beti ki higher education aur shaadi ke liye saving scheme' }
+                        { lang: 'Hindi', q: 'मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद और सालाना सहायता चाहिए' },
+                        { lang: 'Gujarati', q: 'મારે નાની દુકાન કે વેપાર શરૂ કરવા માટે વગર ગેરંટી 10 લાખ સુધીની મુદ્રા લોન જોઈએ છે' },
+                        { lang: 'Tamil', q: 'ஏழை குடும்பத்திற்கு அரசு மற்றும் தனியார் மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை' },
+                        { lang: 'Marathi', q: 'घराच्या छतावर सोलर पॅनेल बसवून दरमहा 300 युनिट मोफत वीज मिळवण्यासाठी सरकारी अनुदान' },
+                        { lang: 'Hinglish', q: 'meri beti ki higher education aur shaadi ke liye government small saving scheme with high interest' }
                       ].map((item, i) => (
                         <button
                           key={i}
@@ -361,19 +366,19 @@ export default function App() {
                             {
                               lang: 'Hindi',
                               label: 'Farming & Inputs',
-                              q: 'किसान खेती खाद और बीज के लिए सरकारी आर्थिक सहायता',
+                              q: 'मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद और सालाना सहायता चाहिए',
                               desc: 'PM-KISAN ₹6,000 & Seed Subsidy'
                             },
                             {
                               lang: 'Gujarati',
                               label: 'Small Business Loan',
-                              q: 'મારે નાની દુકાન કે ધંધો શરૂ કરવા વગર ગેરંટી લોન જોઈએ છે',
+                              q: 'મારે નાની દુકાન કે વેપાર શરૂ કરવા માટે વગર ગેરંટી 10 લાખ સુધીની મુદ્રા લોન જોઈએ છે',
                               desc: 'Mudra Collateral-Free Loans'
                             },
                             {
                               lang: 'Tamil',
                               label: 'Cashless Healthcare',
-                              q: 'ஏழை குடும்பத்திற்கு அரசு மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை',
+                              q: 'ஏழை குடும்பத்திற்கு அரசு மற்றும் தனியார் மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை',
                               desc: 'Ayushman Bharat ₹5L Cover'
                             }
                           ].map((ex) => (

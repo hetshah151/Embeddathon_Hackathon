@@ -13,73 +13,73 @@ interface SearchHeroProps {
 const SAMPLE_MULTILINGUAL_QUERIES = [
   {
     language: 'Hindi',
-    nativeQuery: 'मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद चाहिए',
+    nativeQuery: 'मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद और सालाना सहायता चाहिए',
     englishContext: 'Farming fertilizer & seed support',
     targetCategory: 'Agriculture'
   },
   {
     language: 'Gujarati',
-    nativeQuery: 'મારે નાની દુકાન કે વેપાર શરૂ કરવા વગર ગેરંટી લોન જોઈએ છે',
+    nativeQuery: 'મારે નાની દુકાન કે વેપાર શરૂ કરવા માટે વગર ગેરંટી 10 લાખ સુધીની મુદ્રા લોન જોઈએ છે',
     englishContext: 'Collateral-free shop business loan',
     targetCategory: 'Business & Loans'
   },
   {
     language: 'Tamil',
-    nativeQuery: 'ஏழை குடும்பத்திற்கு அரசு மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை',
+    nativeQuery: 'ஏழை குடும்பத்திற்கு அரசு மற்றும் தனியார் மருத்துவமனையில் 5 லட்சம் இலவச சிகிச்சை',
     englishContext: '5 lakh cashless hospital treatment',
     targetCategory: 'Healthcare'
   },
   {
     language: 'Hinglish',
-    nativeQuery: 'meri beti ki higher education aur shaadi ke liye saving scheme',
+    nativeQuery: 'meri beti ki higher education aur shaadi ke liye government small saving scheme with high interest',
     englishContext: 'Daughter education & savings fund',
     targetCategory: 'Housing & Women'
   },
   {
     language: 'Marathi',
-    nativeQuery: 'घराच्या छतावर सोलर पॅनेल बसवून 300 युनिट मोफत वीज',
+    nativeQuery: 'घराच्या छतावर सोलर पॅनेल बसवून दरमहा 300 युनिट मोफत वीज मिळवण्यासाठी सरकारी अनुदान',
     englishContext: 'Rooftop solar 300 units free power',
     targetCategory: 'Social Security & Energy'
   },
   {
     language: 'Bengali',
-    nativeQuery: 'কলেজে পড়াশোনা করা ছাত্রছাত্রীদের জন্য সরকারি স্কলারশিপ',
+    nativeQuery: 'কলেজে পড়াশোনা করা ছাত্রছাত্রীদের জন্য সরকারি স্কলারশিপ ও টিউশন ফি মকুব',
     englishContext: 'College scholarship & tuition fees',
     targetCategory: 'Education'
   },
   {
     language: 'Telugu',
-    nativeQuery: 'రోడ్డు పక్కన తోపుడు బండి పెట్టుకునే చిరు వ్యాపారులకు వర్కిング క్యాపిటల్ లోన్',
+    nativeQuery: 'రోడ్డు పక్కన తోపుడు బండి పెట్టుకునే చిరు వ్యాపారులకు వడ్డీ రాయితీతో వర్కింగ్ క్యాపిటల్ లోన్',
     englishContext: 'Street vendor working capital loan',
     targetCategory: 'Business & Loans'
   },
   {
     language: 'Kannada',
-    nativeQuery: 'ಗ್ರಾಮೀಣ ಭಾಗದ ವಸತಿರಹಿತ ಬಡ ಕುಟುಂಬಗಳಿಗೆ ಪಕ್ಕಾ ಮನೆ ನಿರ್ಮಿಸಲು ಧನಸಹಾಯ',
+    nativeQuery: 'ಗ್ರಾಮೀಣ ಭಾಗದ ವಸತಿರಹಿತ ಬಡ ಕುಟುಂಬಗಳಿಗೆ ಪಕ್ಕಾ ಮನೆ ನಿರ್ಮಿಸಲು ನೇರ ಸರಕಾರಿ ಧನಸಹಾಯ',
     englishContext: 'Rural village pucca house grant',
     targetCategory: 'Housing & Women'
   },
   {
     language: 'Malayalam',
-    nativeQuery: 'പരമ്പരാഗത ആശാരിമാർക്കും കമ്മാരന്മാർക്കും 15000 രൂപയുടെ ടൂൾകിറ്റ്',
+    nativeQuery: 'പരമ്പരാഗത ആശാരിമാർക്കും കമ്മാരന്മാർക്കും 15000 രൂപയുടെ ടൂൾകിറ്റും കുറഞ്ഞ പലിശ വായ്പയും',
     englishContext: 'Artisan toolkit voucher & credit',
     targetCategory: 'Business & Loans'
   },
   {
     language: 'Punjabi',
-    nativeQuery: 'ਕਿਸਾਨਾਂ ਲਈ ਹੜ੍ਹ ਜਾਂ ਸੋਕੇ ਨਾਲ ਫਸਲ ਖਰਾਬ ਹੋਣ ਤੇ ਬੀਮਾ ਮੁਆਵਜ਼ਾ',
+    nativeQuery: 'ਕਿਸਾਨਾਂ ਲਈ ਹੜ੍ਹ, ਸੋਕਾ ਜਾਂ ਬੇਮੌਸਮੀ ਮੀਂਹ ਨਾਲ ਫਸਲ ਖਰਾਬ ਹੋਣ ਤੇ ਬੀਮਾ ਮੁਆਵਜ਼ਾ',
     englishContext: 'Crop insurance for flood & drought',
     targetCategory: 'Agriculture'
   },
   {
     language: 'Odia',
-    nativeQuery: 'କ୍ଷୁଦ୍ର ଚାଷୀମାନଙ୍କୁ ବିହନ ଓ ସାର କିଣିବା ପାଇଁ ବାର୍ષିକ ୬୦୦୦ ଟଙ୍କା ସହାୟତା',
+    nativeQuery: 'କ୍ଷୁଦ୍ର ଚାଷୀମାନଙ୍କୁ ବିହନ ଓ ସାର କିଣିବା ପାଇଁ ବାର୍ଷିକ ୬୦୦୦ ଟଙ୍କା ଆର୍ଥିକ ସହାୟତା',
     englishContext: 'Annual 6000 financial support for farmers',
     targetCategory: 'Agriculture'
   },
   {
     language: 'Urdu',
-    nativeQuery: 'غریب خواتین کے لیے مفت گیس چولہا اور ایل پی جی سلنڈر کنکشن',
+    nativeQuery: 'غریب خواتین کے لیے دھوئیں سے نجات اور مفت گیس چولہا اور ایل پی جی سلنڈر کنکشن',
     englishContext: 'Free smoke-free LPG cylinder connection',
     targetCategory: 'Housing & Women'
   }

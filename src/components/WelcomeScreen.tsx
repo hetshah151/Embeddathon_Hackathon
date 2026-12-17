@@ -115,7 +115,7 @@ const PIPELINE_DEMOS = [
     category: 'Housing & Women',
     ministry: 'Ministry of Finance',
     similarityPercent: 92.4,
-    benefitSummary: 'Sovereign 8.2% annual compounded interest, triple tax exemption (EEE), with account maturity at age 21 or marriage.',
+    benefitSummary: 'Sovereign ~8.2% p.a. compounded interest (subject to quarterly revision), triple tax exemption (EEE), with account maturity at age 21 or marriage.',
     targetCategory: 'Housing & Women'
   }
 ];
@@ -128,7 +128,7 @@ const LIFE_STAGE_STARTERS = [
     nativeTitle: 'किसान / ખેડૂત / விவசாயி',
     badge: 'Agriculture',
     tagColor: 'bg-[#F0FDF4] dark:bg-[#142A1E] text-[#15803D] dark:text-[#4ADE80] border-[#BBF7D0] dark:border-[#1E4D30]',
-    sampleQuery: 'मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद और सस्ता फसली लोन चाहिए',
+    sampleQuery: 'मुझे अपनी खेती के लिए खाद और बीज की आर्थिक मदद और सालाना सहायता चाहिए',
     category: 'Agriculture',
     keyBenefits: ['PM-KISAN ₹6,000 DBT', 'KCC 4% Interest Credit', 'PM Krishi Sinchayee 55%']
   },
@@ -139,7 +139,7 @@ const LIFE_STAGE_STARTERS = [
     nativeTitle: 'फेरीवाले / વેપારી / சிறு வணிகர்',
     badge: 'Business & Loans',
     tagColor: 'bg-[#EFF6FF] dark:bg-[#152238] text-[#1D4ED8] dark:text-[#60A5FA] border-[#BFDBFE] dark:border-[#1E3A6E]',
-    sampleQuery: 'મારે નાની દુકાન કે લારી-ગલ્લા માટે વગર ગેરંટી 10 થી 50 હજારની લોન જોઈએ છે',
+    sampleQuery: 'મારે નાની દુકાન કે વેપાર શરૂ કરવા માટે વગર ગેરંટી 10 લાખ સુધીની મુદ્રા લોન જોઈએ છે',
     category: 'Business & Loans',
     keyBenefits: ['PM SVANidhi ₹10k-₹50k', 'Mudra Zero Collateral', '7% Interest Subsidy']
   },
@@ -161,9 +161,9 @@ const LIFE_STAGE_STARTERS = [
     nativeTitle: 'महिला बचत गट / બહેનો / மகளிர்',
     badge: 'Housing & Women',
     tagColor: 'bg-[#FFF7ED] dark:bg-[#2A1D15] text-[#C24E19] dark:text-[#FB923C] border-[#FED7AA] dark:border-[#4D2D1B]',
-    sampleQuery: 'महिला बचत गट, मोफत गॅस सिलेंडर आणि मुलींच्या शिक्षणासाठी सरकारी योजना',
+    sampleQuery: 'ग्रामीण महिला बचत गटातील महिलांना स्वतःचा उद्योग सुरू करून वार्षिक एक लाख रुपये उत्पन्न मिळवण्यासाठी प्रशिक्षण',
     category: 'Housing & Women',
-    keyBenefits: ['Lakhpati Didi Training', 'Sukanya Samriddhi 8.2%', 'Ujjwala Free LPG']
+    keyBenefits: ['Lakhpati Didi Training', 'Sukanya Samriddhi ~8.2% p.a.', 'Ujjwala Free LPG']
   }
 ];
 
