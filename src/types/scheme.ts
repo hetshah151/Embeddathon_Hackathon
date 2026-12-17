@@ -30,7 +30,7 @@ export interface SearchResultItem extends Scheme {
   rank: number;
 }
 
-export type ExecutionMode = 'live_param2' | 'cached_live_param2';
+export type ExecutionMode = 'live_param2' | 'cached_live_param2' | 'fallback_mode';
 
 export interface SearchResponse {
   query: string;
