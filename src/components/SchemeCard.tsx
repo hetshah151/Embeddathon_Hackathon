@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   CheckCircle2, 
   FileText, 
@@ -17,9 +17,15 @@ import {
 } from 'lucide-react';
 import type { Scheme, SearchResultItem, SimilarSchemesResponse } from '../types/scheme.ts';
 import { extractMatchedConceptTags } from '../utils/conceptTags.ts';
+import {
+  getSchemeLocalLang,
+  SCHEME_LOCALIZED_CONTENT,
+  type LocalLangCode
+} from '../utils/schemeTranslations.ts';
 
 interface SchemeCardProps {
   item: SearchResultItem;
+  detectedLanguage?: string;
   isTopResult?: boolean;
   onSelectSimilarScheme?: (schemeTitle: string) => void;
   isInPacket?: boolean;
@@ -27,21 +33,66 @@ interface SchemeCardProps {
   onTogglePacket?: (scheme: Scheme) => void;
 }
 
+const CARD_UI_LABELS: Record<
+  'en' | LocalLangCode,
+  { eligible: string; summaryHeading: string; eligibilityHeading: string }
+> = {
+  en: {
+    eligible: 'Eligible:',
+    summaryHeading: 'Key Benefit Summary:',
+    eligibilityHeading: 'Eligibility Criteria'
+  },
+  hi: {
+    eligible: 'पात्र:',
+    summaryHeading: 'मुख्य लाभ सारांश:',
+    eligibilityHeading: 'पात्रता मानदंड'
+  },
+  gu: {
+    eligible: 'પાત્ર:',
+    summaryHeading: 'મુખ્ય લાભ સારાંશ:',
+    eligibilityHeading: 'પાત્રતા માપદંડ'
+  },
+  ta: {
+    eligible: 'தகுதியானவர்கள்:',
+    summaryHeading: 'முக்கிய பயன் சுருக்கம்:',
+    eligibilityHeading: 'தகுதி வரம்புகள்'
+  }
+};
+
 export const SchemeCard: React.FC<SchemeCardProps> = ({
   item,
+  detectedLanguage,
   isTopResult = false,
   onSelectSimilarScheme,
   isInPacket = false,
   isPacketFull = false,
   onTogglePacket
 }) => {
+  const detectedLangInfo = getSchemeLocalLang(item, detectedLanguage);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [summaryLang, setSummaryLang] = useState<'en' | 'hi' | 'gu' | 'ta'>('en');
+  const [cardLang, setCardLang] = useState<'en' | LocalLangCode>(
+    detectedLangInfo ? detectedLangInfo.code : 'en'
+  );
   const [hasCopied, setHasCopied] = useState(false);
   const [isSimilarOpen, setIsSimilarOpen] = useState(false);
   const [isLoadingSimilar, setIsLoadingSimilar] = useState(false);
   const [similarData, setSimilarData] = useState<SimilarSchemesResponse | null>(null);
   const [similarError, setSimilarError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCardLang(detectedLangInfo ? detectedLangInfo.code : 'en');
+  }, [item.id, detectedLanguage, detectedLangInfo?.code]);
+
+  const activeLocalized =
+    cardLang !== 'en' ? SCHEME_LOCALIZED_CONTENT[item.id]?.[cardLang] : undefined;
+  const activeSummary =
+    cardLang !== 'en' && item.summaries?.[cardLang]
+      ? item.summaries[cardLang]!
+      : item.benefit_summary;
+  const displayTitle = activeLocalized?.title || item.title;
+  const displayTargetGroup = activeLocalized?.target_group || item.target_group;
+  const displayEligibility = activeLocalized?.eligibility_criteria || item.eligibility_criteria;
+  const uiLabels = activeLocalized ? CARD_UI_LABELS[cardLang] : CARD_UI_LABELS.en;
 
   const handleToggleSimilar = async () => {
     const nextOpen = !isSimilarOpen;
@@ -67,7 +118,7 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
   };
 
   const handleCopySummary = async () => {
-    const summaryText = `[${item.title}]\nMinistry: ${item.ministry}\nCategory: ${item.category}\nTarget Group: ${item.target_group}\n\nBenefits:\n${item.benefit_summary}\n\nKey Eligibility:\n${item.eligibility_criteria.map(e => `• ${e}`).join('\n')}\n\nDocuments Needed:\n${item.documents_required.map(d => `• ${d}`).join('\n')}\n\nOfficial Portal: ${item.official_portal}`;
+    const summaryText = `[${displayTitle}]\nMinistry: ${item.ministry}\nCategory: ${item.category}\nTarget Group: ${displayTargetGroup}\n\nBenefits:\n${activeSummary}\n\nKey Eligibility:\n${displayEligibility.map(e => `• ${e}`).join('\n')}\n\nDocuments Needed:\n${item.documents_required.map(d => `• ${d}`).join('\n')}\n\nOfficial Portal: ${item.official_portal}`;
 
     try {
       await navigator.clipboard.writeText(summaryText);
@@ -123,8 +174,39 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
           )}
         </div>
 
-        {/* Semantic Match Score Pill */}
-        <div className="flex items-center">
+        {/* Right Cluster: Optional Language Toggle Pill + Semantic Match Score Pill */}
+        <div className="flex flex-wrap items-center gap-2 ml-auto">
+          {detectedLangInfo && (
+            <div
+              role="group"
+              aria-label={`Toggle card language between English and ${detectedLangInfo.label}`}
+              className="inline-flex items-center bg-[#F8F7F4] dark:bg-[#111215] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-full p-0.5 shadow-2xs"
+            >
+              <button
+                type="button"
+                onClick={() => setCardLang('en')}
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                  cardLang === 'en'
+                    ? 'bg-[#18181B] dark:bg-[#F4F4F5] text-white dark:text-[#18181B] shadow-2xs'
+                    : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
+                }`}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                onClick={() => setCardLang(detectedLangInfo.code)}
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                  cardLang === detectedLangInfo.code
+                    ? 'bg-[#D95D24] dark:bg-[#E86A33] text-white shadow-2xs'
+                    : 'text-[#52525B] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
+                }`}
+              >
+                {detectedLangInfo.label}
+              </button>
+            </div>
+          )}
+
           <div
             title={`Exact Cosine Similarity: ${item.similarity.toFixed(4)} in 2048-dimensional Param 2 space`}
             className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
@@ -146,11 +228,17 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
         {/* Title */}
         <div className="mb-2">
           <h2 className="text-base sm:text-xl font-bold text-[#18181B] dark:text-[#F4F4F5] tracking-tight hover:text-[#D95D24] dark:hover:text-[#E86A33] transition-colors leading-snug">
-            {item.title}
+            {displayTitle}
           </h2>
-          {item.hindi_title && (
-            <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] font-['Noto_Sans_Devanagari'] mt-0.5">
-              {item.hindi_title}
+          {cardLang === 'en' ? (
+            item.hindi_title && (
+              <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] font-['Noto_Sans_Devanagari'] mt-0.5">
+                {item.hindi_title}
+              </p>
+            )
+          ) : (
+            <p className="text-xs font-medium text-[#71717A] dark:text-[#A1A1AA] mt-0.5">
+              {item.title}
             </p>
           )}
         </div>
@@ -158,8 +246,8 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
         {/* Target Group */}
         <div className="flex items-start sm:items-center space-x-1.5 text-xs text-[#52525B] dark:text-[#A1A1AA] mb-2.5">
           <Users className="w-3.5 h-3.5 text-[#D95D24] dark:text-[#E86A33] flex-shrink-0 mt-0.5 sm:mt-0" />
-          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5] flex-shrink-0">Eligible:</span>
-          <span className="line-clamp-2 sm:line-clamp-none">{item.target_group}</span>
+          <span className="font-semibold text-[#18181B] dark:text-[#F4F4F5] flex-shrink-0">{uiLabels.eligible}</span>
+          <span className="line-clamp-2 sm:line-clamp-none">{displayTargetGroup}</span>
         </div>
 
         {/* Deterministic Matched Concept Tags (Zero-LLM Rule-Based Policy Highlights) */}
@@ -178,45 +266,13 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
           ))}
         </div>
 
-        {/* Plain Benefit Summary + Multilingual Switcher */}
+        {/* Plain Benefit Summary */}
         <div className="bg-[#FAF9F6] dark:bg-[#111215] border border-[#EDEAE3] dark:border-[#2A2D34] rounded-xl p-3 sm:p-4 mb-4 text-xs sm:text-sm text-[#27272A] dark:text-[#D4D4D8] leading-relaxed">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2 pb-1.5 border-b border-[#E5E2DC]/60 dark:border-[#2A2D34]">
-            <span className="font-bold text-[#18181B] dark:text-[#F4F4F5]">Key Benefit Summary:</span>
-            {item.summaries && (
-              <div className="inline-flex items-center space-x-1 bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-lg p-0.5 shadow-2xs">
-                {(
-                  [
-                    { code: 'en', label: 'EN' },
-                    { code: 'hi', label: 'हिं' },
-                    { code: 'gu', label: 'ગુ' },
-                    { code: 'ta', label: 'த' }
-                  ] as const
-                ).map((l) => (
-                  <button
-                    key={l.code}
-                    type="button"
-                    onClick={() => setSummaryLang(l.code)}
-                    className={`px-2 py-0.5 rounded text-[11px] font-bold transition-all cursor-pointer ${
-                      summaryLang === l.code
-                        ? 'bg-[#D95D24] dark:bg-[#E86A33] text-white shadow-2xs'
-                        : 'text-[#71717A] dark:text-[#A1A1AA] hover:text-[#18181B] dark:hover:text-[#F4F4F5]'
-                    }`}
-                    title={`View summary in ${l.code.toUpperCase()}`}
-                  >
-                    {l.label}
-                  </button>
-                ))}
-              </div>
-            )}
+            <span className="font-bold text-[#18181B] dark:text-[#F4F4F5]">{uiLabels.summaryHeading}</span>
           </div>
           <p className="leading-relaxed">
-            {summaryLang === 'hi' && item.summaries?.hi
-              ? item.summaries.hi
-              : summaryLang === 'gu' && item.summaries?.gu
-              ? item.summaries.gu
-              : summaryLang === 'ta' && item.summaries?.ta
-              ? item.summaries.ta
-              : item.benefit_summary}
+            {activeSummary}
           </p>
           {item.last_verified && (
             <p className="mt-2 text-[10px] text-[#A1A1AA] dark:text-[#71717A]">
@@ -325,10 +381,10 @@ export const SchemeCard: React.FC<SchemeCardProps> = ({
             <div className="bg-[#FFFFFF] p-3.5 rounded-xl border border-[#E5E2DC]">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#18181B] mb-2.5 flex items-center space-x-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#15803D]" />
-                <span>Eligibility Criteria</span>
+                <span>{uiLabels.eligibilityHeading}</span>
               </h3>
               <ul className="space-y-2 text-xs text-[#3F3F46]">
-                {item.eligibility_criteria.map((criteria, cIdx) => (
+                {displayEligibility.map((criteria, cIdx) => (
                   <li key={cIdx} className="flex items-start space-x-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] mt-1.5 flex-shrink-0" />
                     <span>{criteria}</span>

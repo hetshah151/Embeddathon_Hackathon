@@ -147,8 +147,10 @@ export default function App() {
   };
 
   const handleSearchSubmit = (newQuery?: string) => {
-    const q = newQuery || query;
-    executeSearch(q, selectedCategory);
+    const q = (newQuery || query).trim();
+    if (!q) return;
+    setSelectedCategory('All');
+    executeSearch(q, 'All');
   };
 
   const handleCategoryChange = (cat: string) => {
@@ -160,6 +162,7 @@ export default function App() {
 
   const handleBrowseSelectQuery = (schemeTitle: string) => {
     setQuery(schemeTitle);
+    setSelectedCategory('All');
     setActiveTab('search');
     executeSearch(schemeTitle, 'All');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -292,6 +295,7 @@ export default function App() {
                           type="button"
                           onClick={() => {
                             setQuery(item.q);
+                            setSelectedCategory('All');
                             executeSearch(item.q, 'All');
                           }}
                           className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#FAF9F6] dark:bg-[#16181B] border border-[#E5E2DC] dark:border-[#2A2D34] hover:border-[#D95D24] dark:hover:border-[#E86A33] text-[#18181B] dark:text-[#F4F4F5] transition-colors cursor-pointer"
@@ -361,6 +365,17 @@ export default function App() {
                         <p className="text-xs sm:text-sm text-[#52525B] dark:text-[#A1A1AA] max-w-xl mx-auto leading-relaxed mb-5">
                           The highest semantic match score fell below the 42% confidence threshold. Try describing your occupation, family need, or assistance required:
                         </p>
+                        {selectedCategory !== 'All' && (
+                          <div className="mb-5">
+                            <button
+                              type="button"
+                              onClick={() => handleCategoryChange('All')}
+                              className="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-[#D95D24] hover:bg-[#C24E19] dark:bg-[#E86A33] dark:hover:bg-[#D95D24] text-white text-xs sm:text-sm font-bold shadow-xs transition-all cursor-pointer"
+                            >
+                              Filtered by: {selectedCategory} — Show All Categories
+                            </button>
+                          </div>
+                        )}
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 max-w-2xl mx-auto">
                           {[
                             {
@@ -416,6 +431,7 @@ export default function App() {
                           <SchemeCard
                             key={result.id}
                             item={result}
+                            detectedLanguage={searchResponse.detectedLanguage}
                             isTopResult={idx === 0}
                             isInPacket={packetSchemes.some((s) => s.id === result.id)}
                             isPacketFull={packetSchemes.length >= 3}

@@ -112,7 +112,6 @@ export const SearchHero: React.FC<SearchHeroProps> = ({
 
   const handleSelectSample = (sample: typeof SAMPLE_MULTILINGUAL_QUERIES[0]) => {
     setQuery(sample.nativeQuery);
-    setSelectedCategory(sample.targetCategory);
     onSearch(sample.nativeQuery);
   };
 
