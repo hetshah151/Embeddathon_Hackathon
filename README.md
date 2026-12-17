@@ -1,3 +1,24 @@
+# YojanaSetu (योजनासेतु) — Multilingual Indian Welfare Bridge
+
+**Team : Prompt Pirates** • Built for **BharatGen Embeddathon 2026** • Techfest, IIT Bombay
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-D95D24?style=for-the-badge&logo=vercel&logoColor=white)](https://embeddathon-bharatgen.vercel.app/)
+[![Model](https://img.shields.io/badge/AI%20Model-BharatGen%20Param%202%20Embedding-2563EB?style=for-the-badge)](https://bharatgen.com)
+[![Zero LLM](https://img.shields.io/badge/Architecture-100%25%20Zero%20LLM-16A34A?style=for-the-badge)](#strict-model-compliance--zero-llm-declaration)
+[![Schemes](https://img.shields.io/badge/Verified%20Schemes-35%20Indexed-0F172A?style=for-the-badge)](#)
+
+> **Live Deployment:** https://embeddathon-bharatgen.vercel.app/
+
+## Strict Model Compliance & Zero-LLM Declaration
+
+* **Single AI Model Guarantee:** `param2-embedding` (`2048-D` dense vectors via `https://api-3cf4b59f.bharatgen.com/v1/embeddings`) is the **only** AI/ML model integrated into this application.
+* **Zero LLMs, Translation APIs, or Rerankers:** Zero calls to Gemini, OpenAI, Claude, Llama, or any generative text model. All scheme summaries, eligibility cards, and **Sahayak Chat** replies are deterministically assembled in TypeScript from verified JSON records (`data/schemes.json`).
+* **Optional Client-Side Browser Voice Input (`Web Speech API`):** The optional microphone button uses the browser's built-in `window.SpeechRecognition` interface purely as a client-side accessibility input (supported on **Google Chrome / Edge**; falls back gracefully to text input on browsers without Web Speech support). Zero third-party speech SDKs, audio uploads, or backend speech endpoints exist in this codebase—only plain text strings are ever sent to `param2-embedding`.
+* **Vercel Build & Install Note:** If deploying on Vercel, use `npm install --legacy-peer-deps` as the Install Command and set `PARAM2_API_KEY` in Environment Variables.
+* **Cache & Credential Hygiene:** `data/embeddings_cache.json` and `data/query_cache.json` store genuine `2048-D` Param 2 vectors (never mixed with synthetic fallbacks), and `PARAM2_API_KEY` is strictly isolated on the server side.
+
+---
+
 # YojanaSetu (योजनासेतु)
 ### Multilingual Indian Citizen Scheme & Welfare Finder
 **Team : Prompt Pirates • Built for BharatGen Embeddathon 2026 • Techfest, IIT Bombay • Powered Solely by BharatGen's Param 2 Embedding**
