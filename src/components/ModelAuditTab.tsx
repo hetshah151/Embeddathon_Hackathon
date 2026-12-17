@@ -185,8 +185,8 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           apiKey: customKeyInput || undefined,
-          endpointUrl: customEndpointInput || undefined,
-          modelName: customModelInput || undefined
+          endpointUrl: 'https://api-3cf4b59f.bharatgen.com/v1/embeddings',
+          modelName: 'param2-embedding'
         })
       });
 
@@ -401,13 +401,17 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
             <Key className="w-4 h-4 text-[#15803D] dark:text-[#4ADE80]" />
             <span>Param 2 Endpoint & Model</span>
           </div>
-          <div className="text-lg font-bold text-[#18181B] dark:text-[#F4F4F5] mb-1 truncate" title={modelStatus?.modelName}>
-            {modelStatus?.modelName || 'param2-embedding'}
+          <div className="text-lg font-bold text-[#18181B] dark:text-[#F4F4F5] mb-1 font-mono text-sm sm:text-base">
+            POST /v1/embeddings
           </div>
-          <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mb-3 truncate font-mono text-[11px]" title={modelStatus?.endpointUrl}>
-            {modelStatus?.endpointUrl}
+          <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mb-3 truncate font-mono text-[11px]" title="https://api-3cf4b59f.bharatgen.com/v1/embeddings">
+            https://api-3cf4b59f.bharatgen.com/v1/embeddings
           </p>
           <div className="space-y-1.5 text-xs text-[#3F3F46] dark:text-[#D4D4D8] border-t border-[#F4F2EE] dark:border-[#2A2D34] pt-3">
+            <div className="flex justify-between">
+              <span className="text-[#71717A] dark:text-[#A1A1AA]">Model:</span>
+              <span className="font-mono text-[11px] font-semibold text-[#18181B] dark:text-[#F4F4F5]">param2-embedding</span>
+            </div>
             <div className="flex justify-between">
               <span className="text-[#71717A] dark:text-[#A1A1AA]">PARAM2_API_KEY:</span>
               <span className="font-mono text-[11px] text-[#18181B] dark:text-[#F4F4F5]">{modelStatus?.apiKeyMasked}</span>
@@ -782,7 +786,7 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
           </h3>
         </div>
         <p className="text-xs text-[#52525B] dark:text-[#A1A1AA] mb-4">
-          Enter your BharatGen Param 2 API key to instantly live-index all 35 schemes and run live semantic search against `https://api-3cf4b59f.bharatgen.com/v1/embeddings`.
+          Enter your BharatGen Param 2 API key to instantly live-index all 35 schemes and run live semantic search against the real endpoint (<code className="px-1.5 py-0.5 rounded bg-[#F0FDF4] dark:bg-[#132E1D] text-[#15803D] dark:text-[#4ADE80] font-mono font-bold">POST /v1/embeddings</code> using <code className="px-1.5 py-0.5 rounded bg-[#F0FDF4] dark:bg-[#132E1D] text-[#15803D] dark:text-[#4ADE80] font-mono font-bold">param2-embedding</code>).
         </p>
 
         <form onSubmit={handleUpdateConfig} className="space-y-4">
@@ -802,39 +806,22 @@ export const ModelAuditTab: React.FC<ModelAuditTabProps> = ({
 
             <div>
               <label className="block text-[11px] font-bold text-[#18181B] dark:text-[#F4F4F5] uppercase tracking-wider mb-1">
-                Endpoint URL
+                Real Endpoint
               </label>
-              <input
-                type="text"
-                value={customEndpointInput}
-                onChange={(e) => setCustomEndpointInput(e.target.value)}
-                placeholder="https://api-3cf4b59f.bharatgen.com/v1/embeddings"
-                className="w-full px-3 py-2 bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-lg text-xs font-mono text-[#18181B] dark:text-[#F4F4F5] focus:outline-none focus:border-[#D95D24] dark:focus:border-[#E86A33]"
-              />
+              <div className="w-full px-3 py-2 bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-lg text-xs font-mono text-[#15803D] dark:text-[#4ADE80] font-bold flex items-center justify-between">
+                <span>POST /v1/embeddings</span>
+                <span className="text-[10px] font-normal text-[#71717A] dark:text-[#A1A1AA]">HTTPS</span>
+              </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-[11px] font-bold text-[#18181B] dark:text-[#F4F4F5] uppercase tracking-wider">
-                  Model Identifier
-                </label>
-                {customModelInput !== 'param2-embedding' && (
-                  <button
-                    type="button"
-                    onClick={() => setCustomModelInput('param2-embedding')}
-                    className="text-[10px] font-semibold text-[#D95D24] dark:text-[#E86A33] hover:underline cursor-pointer"
-                  >
-                    Use param2-embedding
-                  </button>
-                )}
+              <label className="block text-[11px] font-bold text-[#18181B] dark:text-[#F4F4F5] uppercase tracking-wider mb-1">
+                Model Identifier
+              </label>
+              <div className="w-full px-3 py-2 bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-lg text-xs font-mono text-[#18181B] dark:text-[#F4F4F5] font-semibold flex items-center justify-between">
+                <span>param2-embedding</span>
+                <span className="text-[10px] font-normal text-[#15803D] dark:text-[#4ADE80]">2048d</span>
               </div>
-              <input
-                type="text"
-                value={customModelInput}
-                onChange={(e) => setCustomModelInput(e.target.value)}
-                placeholder="param2-embedding"
-                className="w-full px-3 py-2 bg-[#FFFFFF] dark:bg-[#1A1C20] border border-[#E5E2DC] dark:border-[#2A2D34] rounded-lg text-xs font-mono text-[#18181B] dark:text-[#F4F4F5] focus:outline-none focus:border-[#D95D24] dark:focus:border-[#E86A33]"
-              />
             </div>
           </div>
 

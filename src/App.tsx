@@ -194,10 +194,12 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen overflow-x-hidden bg-[#F8F7F4] dark:bg-[#111215] text-[#18181B] dark:text-[#F4F4F5] flex flex-col justify-between selection:bg-[#D95D24]/20 selection:text-[#18181B] dark:selection:text-[#F4F4F5] transition-colors duration-200 ${
+      className={`min-h-screen overflow-x-hidden bg-[#F8F7F4] dark:bg-[#111215] text-[#18181B] dark:text-[#F4F4F5] flex flex-col justify-between selection:bg-[#D95D24]/20 selection:text-[#18181B] dark:selection:text-[#F4F4F5] transition-colors duration-200 relative ${
         packetSchemes.length > 0 ? 'pb-40 sm:pb-48' : ''
       }`}
     >
+      {/* Subtle Ambient Warm Orange Light Orb */}
+      <div className="ambient-orange-glow" aria-hidden="true" />
       <div>
         {/* Clean 4-Tab Top Header Navigation */}
         <Header
@@ -503,21 +505,21 @@ export default function App() {
         />
       </div>
 
-      {/* Compact Square Bottom-Right Sahayak Chat Launcher */}
+      {/* High-Contrast Prominent Corner Sahayak Chat Launcher */}
       {!isChatOpen && (
         <button
           type="button"
           onClick={() => setIsChatOpen(true)}
           aria-label="Open Sahayak Chat"
           title="Open YojanaSetu Sahayak Chat"
-          className="fixed bottom-5 right-5 z-50 w-12 h-12 rounded-xl bg-[#D95D24] hover:bg-[#C24E19] dark:bg-[#E86A33] dark:hover:bg-[#D95D24] text-white shadow-md border border-[#B84A18]/25 flex items-center justify-center cursor-pointer transition-transform active:scale-95"
+          className="fixed bottom-5 right-5 z-50 h-14 w-14 sm:w-auto sm:px-4 sm:py-2 rounded-full bg-[#F97316] hover:bg-[#EA580C] text-white shadow-lg border border-white/35 dark:border-white/20 ring-1 ring-black/10 flex items-center justify-center cursor-pointer transition-all duration-200 hover:-translate-y-1 hover:shadow-xl active:translate-y-0 active:scale-95 sahayak-launcher-pulse"
         >
           <svg
             viewBox="0 0 24 24"
             fill="none"
-            className="w-6 h-6"
+            className="w-6 h-6 flex-shrink-0 text-white"
             stroke="currentColor"
-            strokeWidth="1.9"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
           >
@@ -526,6 +528,10 @@ export default function App() {
             <circle cx="12" cy="10.75" r="2.1" />
             <path d="M12 6.8v1.1M12 13.6v1.1M8.05 10.75h1.1M14.85 10.75h1.1" />
           </svg>
+          <span className="hidden sm:inline-block font-extrabold text-sm text-white tracking-tight ml-2.5 select-none whitespace-nowrap">
+            Sahayak Chat
+          </span>
+          <span className="hidden sm:inline-flex w-2 h-2 rounded-full bg-white ml-1.5 opacity-90 animate-pulse" />
         </button>
       )}
     </div>

@@ -150,11 +150,69 @@ html.dark ::-webkit-scrollbar-thumb:hover {
   will-change: transform;
 }
 
+/* Subtle ambient warm orange background light orb drift (18s-22s alternate) */
+@keyframes ambientOrangeDrift {
+  0% {
+    transform: translate3d(-6%, -8%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(12%, 10%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(4%, 18%, 0) scale(0.96);
+  }
+}
+
+.ambient-orange-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ambient-orange-glow::before {
+  content: '';
+  position: absolute;
+  top: 15%;
+  left: 25%;
+  width: 620px;
+  height: 620px;
+  max-width: 80vw;
+  max-height: 80vw;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #F97316 0%, rgba(249, 115, 22, 0.45) 50%, transparent 72%);
+  filter: blur(120px);
+  opacity: 0.12;
+  will-change: transform;
+  animation: ambientOrangeDrift 20s ease-in-out infinite alternate;
+}
+
+html.dark .ambient-orange-glow::before {
+  opacity: 0.09;
+}
+
+/* Subtle breathing shadow pulse for corner Sahayak chat launcher */
+@keyframes sahayakChatPulse {
+  0%, 100% {
+    box-shadow: 0 10px 24px -4px rgba(249, 115, 22, 0.38), 0 0 0 0 rgba(249, 115, 22, 0.35);
+  }
+  50% {
+    box-shadow: 0 14px 28px -4px rgba(249, 115, 22, 0.48), 0 0 0 6px rgba(249, 115, 22, 0);
+  }
+}
+
+.sahayak-launcher-pulse {
+  animation: sahayakChatPulse 3.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .indic-gentle-float,
   .animate-marquee,
   .animate-pulse-glow,
-  .animate-flow-dash {
+  .animate-flow-dash,
+  .ambient-orange-glow::before,
+  .sahayak-launcher-pulse {
     animation: none !important;
   }
 }

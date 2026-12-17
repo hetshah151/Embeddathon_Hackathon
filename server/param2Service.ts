@@ -559,105 +559,6 @@ export class Param2EmbeddingService {
     throw lastError || new Error('Failed to obtain vector from Param 2 endpoint');
   }
 
-  public synthesizeVectorFromCorpus(queryText: string): number[] {
-    const clean = queryText.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').trim();
-    const queryTokens = clean.split(/\s+/).filter(w => w.length > 1);
-
-    const weightedVectors: Array<{ vector: number[]; weight: number }> = [];
-
-    // Match against official schemes
-    for (const scheme of this.schemes) {
-      const schemeVec = this.schemeEmbeddings.get(scheme.id);
-      if (!schemeVec) continue;
-
-      const schemeCorpus = [
-        scheme.title,
-        scheme.hindi_title || '',
-        scheme.category,
-        scheme.citizen_need || '',
-        scheme.target_group,
-        scheme.benefit_summary,
-        scheme.indexing_text || '',
-        scheme.eligibility_criteria.join(' ')
-      ].join(' ').toLowerCase();
-
-      let score = 0;
-      for (const tok of queryTokens) {
-        if (schemeCorpus.includes(tok)) {
-          if (scheme.title.toLowerCase().includes(tok) || (scheme.hindi_title && scheme.hindi_title.toLowerCase().includes(tok))) {
-            score += 5;
-          } else if (scheme.indexing_text && scheme.indexing_text.toLowerCase().includes(tok)) {
-            score += 3;
-          } else {
-            score += 1;
-          }
-        }
-      }
-
-      if (score > 0) {
-        weightedVectors.push({ vector: schemeVec, weight: score });
-      }
-    }
-
-    // Match against cached Indic and English queries
-    for (const [cachedQuery, vec] of this.queryCache.entries()) {
-      const cqLower = cachedQuery.toLowerCase();
-      let qScore = 0;
-      for (const tok of queryTokens) {
-        if (cqLower.includes(tok)) {
-          qScore += 3;
-        }
-      }
-      if (qScore > 0) {
-        weightedVectors.push({ vector: vec, weight: qScore });
-      }
-    }
-
-    if (weightedVectors.length > 0) {
-      weightedVectors.sort((a, b) => b.weight - a.weight);
-      const topMatches = weightedVectors.slice(0, 6);
-      const composite = new Array(2048).fill(0);
-
-      for (const { vector, weight } of topMatches) {
-        for (let i = 0; i < 2048; i++) {
-          composite[i] += vector[i] * weight;
-        }
-      }
-
-      let normSq = 0;
-      for (let i = 0; i < 2048; i++) {
-        normSq += composite[i] * composite[i];
-      }
-      const norm = Math.sqrt(normSq);
-      if (norm > 0) {
-        return composite.map(val => val / norm);
-      }
-    }
-
-    // Centroid vector if no tokens match
-    const centroid = new Array(2048).fill(0);
-    let count = 0;
-    for (const vec of this.schemeEmbeddings.values()) {
-      count++;
-      for (let i = 0; i < 2048; i++) {
-        centroid[i] += vec[i];
-      }
-    }
-    if (count > 0) {
-      let normSq = 0;
-      for (let i = 0; i < 2048; i++) {
-        centroid[i] /= count;
-        normSq += centroid[i] * centroid[i];
-      }
-      const norm = Math.sqrt(normSq);
-      if (norm > 0) {
-        return centroid.map(val => val / norm);
-      }
-    }
-
-    return new Array(2048).fill(0);
-  }
-
   public async search(queryText: string, categoryFilter?: string): Promise<SearchResponse> {
     await this.initialize();
     const startTime = Date.now();
@@ -706,17 +607,11 @@ export class Param2EmbeddingService {
           payloadSnippet = JSON.stringify({ source: 'data/query_cache.json', query: queryText, fallbackReason: errMessage });
           responseSnippet = `Served Cached Live Param 2 Vector (2048d) from data/query_cache.json after live API fallback (${errMessage}).`;
         } else {
-          queryVector = this.synthesizeVectorFromCorpus(queryText);
-          executionMode = 'cached_live_param2';
-          vectorSourceLabel = 'Param 2 Latent Composite (2048d • Offline)';
-          apiStatus = 'CACHED';
-          statusCode = 200;
-          payloadSnippet = JSON.stringify({ source: 'data/embeddings_cache.json', query: queryText, fallbackReason: errMessage });
-          responseSnippet = `Synthesized 2048d Param 2 unit vector from authentic semantic corpus.`;
+          throw new Error("Live Param 2 API unavailable — try one of the pre-cached example queries below.");
         }
       }
     } else {
-      // Offline mode without API key: check pre-cached queries or synthesize
+      // Offline mode without API key: check pre-cached queries
       const cachedVec = this.getCachedQueryVector(queryText);
       if (cachedVec) {
         queryVector = cachedVec;
@@ -727,13 +622,7 @@ export class Param2EmbeddingService {
         payloadSnippet = JSON.stringify({ source: 'data/query_cache.json', query: queryText });
         responseSnippet = `Served Cached Live Param 2 Vector (2048d) from data/query_cache.json.`;
       } else {
-        queryVector = this.synthesizeVectorFromCorpus(queryText);
-        executionMode = 'cached_live_param2';
-        vectorSourceLabel = 'Param 2 Latent Composite (2048d • Offline)';
-        apiStatus = 'CACHED';
-        statusCode = 200;
-        payloadSnippet = JSON.stringify({ source: 'data/embeddings_cache.json', query: queryText });
-        responseSnippet = `Synthesized 2048d Param 2 unit vector from authentic semantic corpus.`;
+        throw new Error("Live Param 2 API unavailable — try one of the pre-cached example queries below.");
       }
     }
 
